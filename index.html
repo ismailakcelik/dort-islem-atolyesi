@@ -965,12 +965,83 @@
     gap: 12px;
   }
 
-  .field label {
+  .field label,
+  .field .field-label {
     display: block;
     font-size: 13px;
     font-weight: 700;
     margin-bottom: 5px;
     color: #334155;
+  }
+
+  .field label.digit-pill {
+    margin-bottom: 0;
+  }
+
+  .digit-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .digit-pill {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    flex: 1 1 40px;
+    min-width: 40px;
+  }
+
+  .digit-pill input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .digit-pill span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    color: #334155;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .digit-pill:hover span {
+    border-color: #94a3b8;
+    background: #f8fafc;
+  }
+
+  .digit-pill input:checked + span {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.24);
+  }
+
+  .digit-pill input:focus-visible + span {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+  }
+
+  .digit-summary {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    line-height: 1.4;
+  }
+
+  .digit-summary.warn {
+    color: var(--bad);
+    background: var(--bad-soft);
+    border-color: #fca5a5;
   }
 
   .field input[type="text"],
@@ -1253,23 +1324,24 @@
       <div id="randomConfig" class="form-grid">
         <div class="two-col">
           <div class="field">
-            <label for="cfgDigitsA" id="lblDigitsA">Bölünen basamak sayısı</label>
-            <select id="cfgDigitsA">
-              <option value="1">1 basamaklı</option>
-              <option value="2">2 basamaklı</option>
-              <option value="3" selected>3 basamaklı</option>
-              <option value="4">4 basamaklı</option>
-            </select>
+            <span class="field-label" id="lblDigitsA">Bölünen basamak sayısı</span>
+            <div class="digit-pills" id="cfgDigitsA" role="group" aria-labelledby="lblDigitsA">
+              <label class="digit-pill" title="1 basamaklı"><input type="checkbox" value="1" aria-label="1 basamaklı"><span>1</span></label>
+              <label class="digit-pill" title="2 basamaklı"><input type="checkbox" value="2" aria-label="2 basamaklı"><span>2</span></label>
+              <label class="digit-pill" title="3 basamaklı"><input type="checkbox" value="3" aria-label="3 basamaklı" checked><span>3</span></label>
+              <label class="digit-pill" title="4 basamaklı"><input type="checkbox" value="4" aria-label="4 basamaklı"><span>4</span></label>
+            </div>
           </div>
           <div class="field">
-            <label for="cfgDigitsB" id="lblDigitsB">Bölen basamak sayısı</label>
-            <select id="cfgDigitsB">
-              <option value="1" selected>1 basamaklı</option>
-              <option value="2">2 basamaklı</option>
-              <option value="3">3 basamaklı</option>
-            </select>
+            <span class="field-label" id="lblDigitsB">Bölen basamak sayısı</span>
+            <div class="digit-pills" id="cfgDigitsB" role="group" aria-labelledby="lblDigitsB">
+              <label class="digit-pill" title="1 basamaklı"><input type="checkbox" value="1" aria-label="1 basamaklı" checked><span>1</span></label>
+              <label class="digit-pill" title="2 basamaklı"><input type="checkbox" value="2" aria-label="2 basamaklı"><span>2</span></label>
+              <label class="digit-pill" title="3 basamaklı"><input type="checkbox" value="3" aria-label="3 basamaklı"><span>3</span></label>
+            </div>
           </div>
         </div>
+        <div id="digitSummary" class="digit-summary"></div>
         <div class="two-col">
           <div class="field" id="cfgRuleWrap">
             <label for="cfgRule" id="lblRule">Kalan durumu</label>
@@ -1588,51 +1660,130 @@
     return false;
   }
 
-  function generateProblems(op, dA, dB, rule, count) {
+  function getSelectedDigits(groupId) {
+    return Array.from($(groupId).querySelectorAll('input[type="checkbox"]:checked'))
+      .map((el) => Number(el.value))
+      .sort((x, y) => x - y);
+  }
+
+  function setSelectedDigits(groupId, values) {
+    const pick = new Set(values);
+    $(groupId).querySelectorAll('input[type="checkbox"]').forEach((el) => {
+      el.checked = pick.has(Number(el.value));
+    });
+  }
+
+  function getValidDigitPairs(op, digitsA, digitsB) {
+    const pairs = [];
+    for (const dA of digitsA) {
+      for (const dB of digitsB) {
+        if ((op === "sub" || op === "div") && dB > dA) continue;
+        pairs.push([dA, dB]);
+      }
+    }
+    return pairs;
+  }
+
+  function shuffleArr(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function tryGenerateOne(op, dA, dB, rule) {
+    const [minA, maxA] = rangeForDigits(dA, 1);
+    const [minB, maxB] = rangeForDigits(dB, op === "div" ? 2 : 1);
+    let a, b;
+
+    if (op === "add") {
+      a = randInt(minA, maxA);
+      b = randInt(minB, maxB);
+      if (rule === "carry" && !hasCarryAdd(a, b)) return null;
+      if (rule === "nocarry" && hasCarryAdd(a, b)) return null;
+    } else if (op === "sub") {
+      if (dB > dA) return null;
+      a = randInt(minA, maxA);
+      b = randInt(minB, Math.min(maxB, a));
+      if (b > a || b < 1) return null;
+      if (rule === "borrow" && !hasBorrowSub(a, b)) return null;
+      if (rule === "noborrow" && hasBorrowSub(a, b)) return null;
+    } else if (op === "mul") {
+      a = randInt(minA, maxA);
+      b = randInt(minB, dB === 1 ? 9 : maxB);
+      if (dB === 1 && b < 2) return null;
+    } else if (op === "div") {
+      if (dB > dA) return null;
+      b = randInt(minB, maxB);
+      if (rule === "exact") {
+        const minQ = Math.max(2, Math.ceil(minA / b));
+        const maxQ = Math.floor(maxA / b);
+        if (minQ > maxQ) return null;
+        const q = randInt(minQ, maxQ);
+        a = b * q;
+      } else {
+        if (b >= maxA) return null;
+        a = randInt(Math.max(minA, b + 1), maxA);
+        if (a < b) return null;
+        if (rule === "remainder" && a % b === 0) return null;
+      }
+    }
+
+    if (validateProblem(op, a, b) !== null) return null;
+    return { a, b };
+  }
+
+  function generateProblems(op, dAInput, dBInput, rule, count) {
+    const digitsA = Array.isArray(dAInput) ? dAInput : [dAInput];
+    const digitsB = Array.isArray(dBInput) ? dBInput : [dBInput];
+    let pool = getValidDigitPairs(op, digitsA, digitsB);
+    if (!pool.length) return [];
+
     const list = [];
     const seen = new Set();
+    let cycle = shuffleArr(pool);
+    let cycleIdx = 0;
+    const failStreak = new Map();
+    const everWorked = new Set();
+    const maxTries = Math.max(600, count * 120);
     let tries = 0;
-    while (list.length < count && tries < 600) {
-      tries++;
-      let a, b;
-      const [minA, maxA] = rangeForDigits(dA, 1);
-      const [minB, maxB] = rangeForDigits(dB, op === "div" ? 2 : 1);
 
-      if (op === "add") {
-        a = randInt(minA, maxA);
-        b = randInt(minB, maxB);
-        if (rule === "carry" && !hasCarryAdd(a, b)) continue;
-        if (rule === "nocarry" && hasCarryAdd(a, b)) continue;
-      } else if (op === "sub") {
-        a = randInt(minA, maxA);
-        b = randInt(minB, Math.min(maxB, a));
-        if (b > a || b < 1) continue;
-        if (rule === "borrow" && !hasBorrowSub(a, b)) continue;
-        if (rule === "noborrow" && hasBorrowSub(a, b)) continue;
-      } else if (op === "mul") {
-        a = randInt(minA, maxA);
-        b = randInt(minB, dB === 1 ? 9 : maxB);
-        if (dB === 1 && b < 2) continue;
-      } else if (op === "div") {
-        b = randInt(minB, maxB);
-        if (rule === "exact") {
-          const minQ = Math.max(2, Math.ceil(minA / b));
-          const maxQ = Math.floor(maxA / b);
-          if (minQ > maxQ) continue;
-          const q = randInt(minQ, maxQ);
-          a = b * q;
-        } else {
-          a = randInt(Math.max(minA, b + 1), Math.max(maxA, b + 2));
-          if (a < b) continue;
-          if (rule === "remainder" && a % b === 0) continue;
-        }
+    while (list.length < count && pool.length > 0 && tries < maxTries) {
+      tries++;
+      if (cycleIdx >= cycle.length) {
+        cycle = shuffleArr(pool);
+        cycleIdx = 0;
+      }
+      const pair = cycle[cycleIdx];
+      const pKey = `${pair[0]}_${pair[1]}`;
+      const allowDup = tries > Math.floor(maxTries * 0.65);
+      let found = null;
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        const q = tryGenerateOne(op, pair[0], pair[1], rule);
+        if (!q) continue;
+        const key = `${q.a}_${q.b}`;
+        if (!allowDup && seen.has(key)) continue;
+        found = q;
+        break;
       }
 
-      if (validateProblem(op, a, b) !== null) continue;
-      const key = `${a}_${b}`;
-      if (seen.has(key) && tries < 400) continue;
-      seen.add(key);
-      list.push({ a, b });
+      if (found) {
+        seen.add(`${found.a}_${found.b}`);
+        list.push(found);
+        everWorked.add(pKey);
+        failStreak.set(pKey, 0);
+      } else {
+        const st = (failStreak.get(pKey) || 0) + 1;
+        failStreak.set(pKey, st);
+        // Hiç soru üretemeyen geçersiz kombinasyonu (ör. 1 basamaklı onluk bozmalı çıkarma) ele
+        if (st >= 6 && !everWorked.has(pKey)) {
+          pool = pool.filter(([x, y]) => !(x === pair[0] && y === pair[1]));
+        }
+      }
+      cycleIdx++;
     }
     return list;
   }
@@ -2775,6 +2926,40 @@
     $("customConfig").classList.toggle("hidden", src !== "custom");
   }
 
+  function updateDigitSummary() {
+    const el = $("digitSummary");
+    const op = $("actOp").value;
+    const dA = getSelectedDigits("cfgDigitsA");
+    const dB = getSelectedDigits("cfgDigitsB");
+    const sym = OP_META[op].symbol;
+
+    if (!dA.length || !dB.length) {
+      el.className = "digit-summary warn";
+      el.textContent = "Her iki sayı için de en az bir basamak sayısı seçin.";
+      return;
+    }
+
+    const pairs = getValidDigitPairs(op, dA, dB);
+    if (!pairs.length) {
+      el.className = "digit-summary warn";
+      el.textContent = op === "sub"
+        ? "Çıkanın basamak sayısı eksilenden küçük veya eşit olmalı. Uygun bir eşleşme seçin."
+        : "Bölenin basamak sayısı bölünenden küçük veya eşit olmalı. Uygun bir eşleşme seçin.";
+      return;
+    }
+
+    const totalPossible = dA.length * dB.length;
+    el.className = "digit-summary";
+    const baseText = `Seçim: ${dA.join(", ")} basamaklı ${sym} ${dB.join(", ")} basamaklı`;
+    if (pairs.length === 1) {
+      el.textContent = `${baseText} (birden fazla basamak seçerek karışık soru üretebilirsiniz).`;
+    } else if (pairs.length < totalPossible) {
+      el.textContent = `${baseText} — uygun ${pairs.length} eşleşmeden karışık üretilir.`;
+    } else {
+      el.textContent = `${baseText} — ${pairs.length} eşleşmeden karışık üretilir.`;
+    }
+  }
+
   function openActivityModal(act = null) {
     $("formError").style.display = "none";
     editingId = act ? act.id : null;
@@ -2785,19 +2970,25 @@
       $("actOp").value = act.op;
       $("actSupport").value = act.support;
       $("cfgManualNext").checked = act.manualNext !== false;
+      const existingA = [...new Set(act.problems.map((q) => Math.min(4, Math.max(1, String(q.a).length))))];
+      const existingB = [...new Set(act.problems.map((q) => Math.min(3, Math.max(1, String(q.b).length))))];
+      setSelectedDigits("cfgDigitsA", existingA.length ? existingA : [3]);
+      setSelectedDigits("cfgDigitsB", existingB.length ? existingB : [1]);
       updateEditorLabels();
+      updateDigitSummary();
       setEditorSource("custom");
       $("cfgCustomText").value = act.problems.map((q) => `${q.a} ${OP_META[act.op].symbol} ${q.b}`).join("\n");
     } else {
       $("actName").value = "";
       $("actOp").value = "div";
       $("actSupport").value = "full";
-      $("cfgDigitsA").value = "3";
-      $("cfgDigitsB").value = "1";
+      setSelectedDigits("cfgDigitsA", [3]);
+      setSelectedDigits("cfgDigitsB", [1]);
       $("cfgCount").value = "5";
       $("cfgManualNext").checked = true;
       $("cfgCustomText").value = "";
       updateEditorLabels();
+      updateDigitSummary();
       setEditorSource("random");
     }
     $("activityModal").classList.add("open");
@@ -2813,21 +3004,29 @@
 
     let problems = [];
     if (editorSource === "random") {
-      const dA = Number($("cfgDigitsA").value);
-      const dB = Number($("cfgDigitsB").value);
+      const digitsA = getSelectedDigits("cfgDigitsA");
+      const digitsB = getSelectedDigits("cfgDigitsB");
       const count = Math.min(15, Math.max(1, Number($("cfgCount").value) || 5));
       const rule = $("cfgRule").value || "mixed";
-      if (op === "sub" && dB > dA) {
-        errEl.textContent = "Çıkanın basamak sayısı eksilenden büyük olamaz.";
+      if (!digitsA.length) {
+        errEl.textContent = "İlk sayı için en az bir basamak sayısı seçin.";
         errEl.style.display = "block";
         return;
       }
-      if (op === "div" && dB > dA) {
-        errEl.textContent = "Bölenin basamak sayısı bölünenden büyük olamaz.";
+      if (!digitsB.length) {
+        errEl.textContent = "İkinci sayı için en az bir basamak sayısı seçin.";
         errEl.style.display = "block";
         return;
       }
-      problems = generateProblems(op, dA, dB, rule, count);
+      const validPairs = getValidDigitPairs(op, digitsA, digitsB);
+      if (!validPairs.length) {
+        errEl.textContent = op === "sub"
+          ? "Çıkanın basamak sayısı eksilenden büyük olamaz. En az bir uygun eşleşme seçin."
+          : "Bölenin basamak sayısı bölünenden büyük olamaz. En az bir uygun eşleşme seçin.";
+        errEl.style.display = "block";
+        return;
+      }
+      problems = generateProblems(op, digitsA, digitsB, rule, count);
       if (!problems.length) {
         errEl.textContent = "Bu ayarlarla soru üretilemedi. Basamak veya kalan ayarını değiştirin.";
         errEl.style.display = "block";
@@ -2934,7 +3133,12 @@
   });
   $("newActivityTopBtn").addEventListener("click", () => openActivityModal());
   $("newActivityBtn").addEventListener("click", () => openActivityModal());
-  $("actOp").addEventListener("change", updateEditorLabels);
+  $("actOp").addEventListener("change", () => {
+    updateEditorLabels();
+    updateDigitSummary();
+  });
+  $("cfgDigitsA").addEventListener("change", updateDigitSummary);
+  $("cfgDigitsB").addEventListener("change", updateDigitSummary);
   $("srcRandomBtn").addEventListener("click", () => setEditorSource("random"));
   $("srcCustomBtn").addEventListener("click", () => setEditorSource("custom"));
   $("saveOnlyBtn").addEventListener("click", () => saveActivityFromModal(false));
