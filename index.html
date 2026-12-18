@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dört İşlem Atölyesi</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --paper: #fffef9;
+    --grid-line: rgba(59, 130, 246, 0.16);
+    --grid-strong: rgba(59, 130, 246, 0.28);
+    --margin-line: rgba(239, 68, 68, 0.34);
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #cbd5e1;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #dbeafe;
+    --accent: #f59e0b;
+    --accent-soft: #fef3c7;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --bad: #dc2626;
+    --bad-soft: #fee2e2;
+    --op-add: #0f766e;
+    --op-sub: #b45309;
+    --op-mul: #6d28d9;
+    --op-div: #1d4ed8;
+    --cell: clamp(38px, 7.6vw, 54px);
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    --font: "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 40px;
+  }
+
+  /* Üst çubuk */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background:
+      linear-gradient(var(--grid-strong) 1px, transparent 1px) 0 0 / 11px 11px,
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px) 0 0 / 11px 11px,
+      var(--paper);
+    border: 2px solid var(--primary);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--primary);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(19px, 3vw, 24px);
+    letter-spacing: -0.02em;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Düğmeler */
+  .btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+  .btn-ok {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .btn-ok:hover { background: #166534; }
+
+  .btn-danger {
+    color: var(--bad);
+    border-color: #fecaca;
+    background: #fff;
+  }
+  .btn-danger:hover { background: var(--bad-soft); }
+
+  .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 10px; }
+  .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 14px; }
+
+  .icon-btn {
+    padding: 8px 11px;
+    font-size: 14px;
+  }
+
+  /* Görünümler */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Kart */
+  .card {
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Ana Ekran */
+  .hero-paper {
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 24px 24px,
+      var(--paper);
+    border: 1.5px solid #dbe4f0;
+    border-radius: 20px;
+    padding: 22px 22px 22px 46px;
+    position: relative;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .hero-paper::before {
+    content: "";
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--margin-line);
+  }
+
+  .hero-paper h2 {
+    margin: 0 0 6px;
+    font-size: clamp(20px, 3vw, 26px);
+  }
+
+  .hero-paper p {
+    margin: 0 0 16px;
+    color: #475569;
+    font-size: 14.5px;
+    max-width: 720px;
+    line-height: 1.5;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+
+  .op-tile {
+    background: rgba(255, 255, 255, 0.94);
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .op-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .op-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .op-add .op-badge { background: var(--op-add); }
+  .op-sub .op-badge { background: var(--op-sub); }
+  .op-mul .op-badge { background: var(--op-mul); }
+  .op-div .op-badge { background: var(--op-div); }
+
+  .op-add:hover { border-color: var(--op-add); }
+  .op-sub:hover { border-color: var(--op-sub); }
+  .op-mul:hover { border-color: var(--op-mul); }
+  .op-div:hover { border-color: var(--op-div); }
+
+  .op-tile strong { display: block; font-size: 16px; }
+  .op-tile span { display: block; font-size: 12.5px; color: var(--muted); }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 22px 0 12px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h3 { margin: 0; font-size: 18px; }
+
+  .activity-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  .activity-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+    flex: 1;
+  }
+
+  .activity-meta h4 { margin: 0 0 4px; font-size: 16px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 700;
+  }
+  .chip-ok { background: var(--ok-soft); color: var(--ok); }
+  .chip-blue { background: var(--primary-soft); color: var(--primary-dark); }
+
+  .activity-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 18px;
+    color: var(--muted);
+    background: #fff;
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    font-size: 14.5px;
+  }
+
+  /* Çözüm Ekranı */
+  .solve-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .solve-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .solve-title-group h2 { margin: 0; font-size: 19px; }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #3b82f6);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .shared-banner {
+    background: var(--primary-soft);
+    border: 1.5px solid #93c5fd;
+    color: #1e3a8a;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .solve-layout {
+    display: grid;
+    grid-template-columns: 1fr 270px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (max-width: 820px) {
+    .solve-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Kareli Defter Çalışma Alanı */
+  .notebook {
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 28px 28px,
+      var(--paper);
+    border: 2px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 18px 20px 24px 48px;
+    position: relative;
+    box-shadow: var(--shadow);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .notebook::before {
+    content: "";
+    position: absolute;
+    left: 30px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--margin-line);
+  }
+
+  .notebook-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+
+  .q-counter {
+    font-weight: 700;
+    color: var(--primary-dark);
+    background: rgba(219, 234, 254, 0.85);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .problem-expr {
+    font-weight: 700;
+    color: #334155;
+    background: rgba(255,255,255,0.86);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .stage-note {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--op-mul);
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .grid-scroll {
+    width: 100%;
+    overflow-x: auto;
+    display: flex;
+    justify-content: center;
+    padding: 10px 6px 14px;
+  }
+
+  .math-grid {
+    display: grid;
+    grid-auto-rows: var(--cell);
+    gap: 0;
+    position: relative;
+    padding: 4px;
+    user-select: none;
+  }
+
+  .cell {
+    width: var(--cell);
+    height: var(--cell);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: calc(var(--cell) * 0.56);
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+  }
+
+  .cell-static {
+    color: var(--ink);
+  }
+
+  .cell-op {
+    color: #475569;
+    font-size: calc(var(--cell) * 0.58);
+  }
+
+  .cell-op.active-mul {
+    color: #fff;
+    background: var(--op-mul);
+    border-radius: 10px;
+    transform: scale(0.84);
+  }
+
+  .cell-small-row {
+    height: calc(var(--cell) * 0.72);
+    align-self: end;
+  }
+
+  .cell-shift-dot::after {
+    content: "•";
+    color: #cbd5e1;
+    font-size: calc(var(--cell) * 0.36);
+  }
+
+  /* Çapraz çizgi (onluk bozma) */
+  .cell.crossed::after {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    background: linear-gradient(
+      to top left,
+      transparent calc(50% - 1.7px),
+      var(--bad) calc(50% - 1.7px),
+      var(--bad) calc(50% + 1.7px),
+      transparent calc(50% + 1.7px)
+    );
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .cell.crossed {
+    color: #94a3b8;
+  }
+
+  /* Kutu (input) */
+  .cell-input {
+    width: calc(var(--cell) - 6px);
+    height: calc(var(--cell) - 6px);
+    margin: 3px;
+    border-radius: 10px;
+    border: 2px dashed #cbd5e1;
+    background: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+    font-size: calc(var(--cell) * 0.54);
+    color: var(--ink);
+  }
+
+  .cell-input.mini {
+    height: calc(var(--cell) * 0.66);
+    width: calc(var(--cell) - 6px);
+    font-size: calc(var(--cell) * 0.38);
+    border-radius: 8px;
+    margin: 2px 3px;
+  }
+
+  .cell-input.mini.two-digit {
+    font-size: calc(var(--cell) * 0.33);
+    letter-spacing: -0.04em;
+  }
+
+  .cell-input.locked {
+    border-style: dotted;
+    border-color: rgba(148, 163, 184, 0.4);
+    background: rgba(255, 255, 255, 0.35);
+    cursor: default;
+  }
+
+  .cell-input.editable {
+    border-style: solid;
+    border-color: #94a3b8;
+    background: #fff;
+  }
+
+  .cell-input.active {
+    border-style: solid;
+    border-color: var(--primary);
+    background: #eff6ff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    animation: pulseBox 1.8s ease-in-out infinite;
+    z-index: 6;
+  }
+
+  .cell-input.active.empty::before {
+    content: "";
+    width: 2px;
+    height: 48%;
+    background: var(--primary);
+    border-radius: 2px;
+    animation: blink 1s step-end infinite;
+  }
+
+  .cell-input.pending {
+    border-style: solid;
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+
+  .cell-input.correct {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok);
+    cursor: default;
+    animation: none;
+  }
+
+  .cell-input.wrong {
+    border-style: solid;
+    border-color: var(--bad);
+    background: var(--bad-soft);
+    color: var(--bad);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    animation: shake 0.32s ease;
+  }
+
+  .cell-input.remainder-highlight {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45);
+    border-color: var(--accent) !important;
+  }
+
+  .cell-input.scratch {
+    border-style: dashed;
+    border-color: #94a3b8;
+    background: rgba(254, 249, 195, 0.55);
+    color: #475569;
+  }
+
+  .cell-input.missing-warn {
+    border-style: solid;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .cell-input.hidden-stage {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Çizgiler ve Bölme İndirme Okları */
+  .grid-hline {
+    height: 3px;
+    background: var(--ink);
+    border-radius: 2px;
+    align-self: end;
+    z-index: 4;
+    pointer-events: none;
+    margin-bottom: -1.5px;
+  }
+
+  .grid-hline.thin {
+    height: 2.5px;
+  }
+
+  .grid-vline {
+    width: 3px;
+    background: var(--ink);
+    border-radius: 2px;
+    justify-self: start;
+    z-index: 4;
+    pointer-events: none;
+    margin-left: -1.5px;
+  }
+
+  .drop-guide {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .drop-guide-line {
+    width: 0;
+    border-left: 2px dashed rgba(37, 99, 235, 0.42);
+    position: relative;
+    margin: 2px 0;
+  }
+
+  .drop-guide-line::after {
+    content: "▼";
+    position: absolute;
+    bottom: -5px;
+    left: -6px;
+    font-size: 9px;
+    color: rgba(37, 99, 235, 0.72);
+    line-height: 1;
+  }
+
+  .drop-guide.active .drop-guide-line {
+    border-left: 2.5px dashed var(--primary);
+  }
+  .drop-guide.active .drop-guide-line::after {
+    color: var(--primary);
+  }
+
+  .div-tag {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .cell-label-row {
+    height: 20px;
+    align-self: end;
+    justify-self: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  @keyframes pulseBox {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22); }
+    50% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.12); }
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* Geri bildirim kutusu */
+  .feedback {
+    width: 100%;
+    max-width: 580px;
+    margin-top: 8px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    border: 1.5px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.92);
+    color: #334155;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    line-height: 1.4;
+  }
+
+  .feedback.ok { background: var(--ok-soft); border-color: #86efac; color: var(--ok); }
+  .feedback.bad { background: var(--bad-soft); border-color: #fca5a5; color: var(--bad); }
+  .feedback.warn { background: var(--accent-soft); border-color: #fcd34d; color: #92400e; }
+  .feedback.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+
+  .hint-box {
+    width: 100%;
+    max-width: 580px;
+    margin-top: 8px;
+    background: #fffbeb;
+    border: 1.5px dashed #f59e0b;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #78350f;
+    text-align: center;
+  }
+
+  .check-line {
+    font-size: 13px;
+    color: #166534;
+    font-weight: 700;
+  }
+
+  .solve-controls {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  /* Sağ Panel / Ekran Klavyesi */
+  .side-panel {
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .key {
+    height: 52px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 13px;
+    font-size: 21px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.06s ease, background 0.12s ease;
+    display: grid;
+    place-items: center;
+  }
+
+  .key:hover { background: #e2e8f0; }
+  .key:active { transform: scale(0.96); background: #cbd5e1; }
+
+  .key-del {
+    background: #fff1f2;
+    border-color: #fecdd3;
+    color: var(--bad);
+    font-size: 15px;
+  }
+
+  .key-zero { grid-column: span 2; }
+
+  .side-section {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    padding: 7px 4px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #475569;
+  }
+
+  .mode-switch button.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.08);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    gap: 8px;
+  }
+
+  .switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(18px); }
+
+  /* Özet ekranı */
+  .summary-card {
+    text-align: center;
+    padding: 32px 22px;
+    max-width: 560px;
+    margin: 20px auto;
+  }
+  .summary-emoji { font-size: 48px; margin-bottom: 8px; }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 18px 0 22px;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 8px;
+  }
+  .stat-box strong { display: block; font-size: 24px; color: var(--primary-dark); }
+  .stat-box span { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 19px; }
+
+  .form-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #334155;
+  }
+
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 9px 12px;
+    background: #fff;
+    outline: none;
+    font-size: 14.5px;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .radio-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .form-err {
+    color: var(--bad);
+    background: var(--bad-soft);
+    border: 1px solid #fca5a5;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: none;
+  }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .muted { color: var(--muted); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 560px) {
+    .notebook { padding: 14px 12px 20px 30px; }
+    .notebook::before { left: 18px; }
+    .hero-paper { padding: 16px 16px 16px 32px; }
+    .hero-paper::before { left: 18px; }
+    .two-col { grid-template-columns: 1fr; }
+    .summary-stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Üst Çubuk -->
+  <header class="topbar">
+    <div class="brand" id="goHomeBrand" title="Ana sayfaya dön">
+      <div class="brand-icon">÷</div>
+      <div>
+        <h1>Dört İşlem Atölyesi</h1>
+        <small>Kareli defterde adım adım toplama, çıkarma, çarpma ve bölme</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn icon-btn" id="soundToggleBtn" title="Ses efektlerini aç/kapat">🔊 Ses</button>
+      <button class="btn icon-btn" id="settingsBtn">⚙ Ayarlar</button>
+      <button class="btn btn-primary" id="newActivityTopBtn">+ Yeni Etkinlik</button>
+    </div>
+  </header>
+
+  <!-- ANA GÖRÜNÜM -->
+  <main id="homeView" class="view active">
+    <section class="hero-paper">
+      <h2>Hızlı alıştırma başlat</h2>
+      <p>
+        İster tek tıkla anında kareli defterde alıştırma açın, ister aşağıdan kendi soru setinizi oluşturup
+        öğrencilerinizle tek bir bağlantı olarak paylaşın. Tüm kayıtlar yalnızca bu tarayıcıda saklanır.
+      </p>
+      <div class="quick-grid">
+        <button class="op-tile op-add" data-quick="add">
+          <div class="op-badge">+</div>
+          <div><strong>Toplama İşlemi</strong></div>
+        </button>
+        <button class="op-tile op-sub" data-quick="sub">
+          <div class="op-badge">−</div>
+          <div><strong>Çıkarma İşlemi</strong></div>
+        </button>
+        <button class="op-tile op-mul" data-quick="mul">
+          <div class="op-badge">×</div>
+          <div><strong>Çarpma İşlemi</strong></div>
+        </button>
+        <button class="op-tile op-div" data-quick="div">
+          <div class="op-badge">÷</div>
+          <div><strong>Bölme İşlemi</strong></div>
+        </button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h3>Etkinliklerim</h3>
+      <button class="btn btn-sm" id="newActivityBtn">+ Etkinlik Oluştur</button>
+    </div>
+    <div id="activityList" class="activity-list"></div>
+  </main>
+
+  <!-- ÇÖZÜM GÖRÜNÜMÜ -->
+  <main id="solveView" class="view">
+    <div class="solve-header">
+      <div class="solve-title-group">
+        <button class="btn btn-sm" id="backHomeBtn">← Etkinlikler</button>
+        <h2 id="solveTitle">Alıştırma</h2>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-sm" id="copyCurrentLinkBtn">🔗 Link Kopyala</button>
+        <button class="btn btn-sm" id="restartProblemBtn">↺ Baştan Çöz</button>
+      </div>
+    </div>
+
+    <div id="sharedBanner" class="shared-banner hidden">
+      <span>Paylaşılan bir etkinlik görüntülüyorsunuz.</span>
+      <button class="btn btn-sm btn-primary" id="saveSharedBtn">Etkinliklerime Kaydet</button>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    </div>
+
+    <div class="solve-layout">
+      <!-- Defter -->
+      <section class="notebook">
+        <div class="notebook-top">
+          <span class="q-counter" id="qCounter">Soru 1 / 5</span>
+          <span class="problem-expr" id="problemExpr">181 ÷ 14</span>
+        </div>
+
+        <div id="stageBadge" class="stage-note hidden"></div>
+
+        <div class="grid-scroll">
+          <div id="mathGrid" class="math-grid"></div>
+        </div>
+
+        <div id="feedbackBox" class="feedback info">Başlamak için sıradaki kutuya rakam yazın.</div>
+        <div id="hintBox" class="hint-box hidden"></div>
+
+        <div class="solve-controls">
+          <button class="btn" id="prevQuestionBtn">← Önceki</button>
+          <button class="btn" id="hintBtn">💡 İpucu</button>
+          <button class="btn btn-primary hidden" id="checkFreeBtn">✓ Kontrol Et</button>
+          <button class="btn btn-ok hidden" id="nextQuestionBtn">Sonraki Soru →</button>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Tuş Takımı & Kontroller -->
+      <aside class="side-panel">
+        <div class="keypad" id="keypad">
+          <button class="key" data-key="7">7</button>
+          <button class="key" data-key="8">8</button>
+          <button class="key" data-key="9">9</button>
+          <button class="key" data-key="4">4</button>
+          <button class="key" data-key="5">5</button>
+          <button class="key" data-key="6">6</button>
+          <button class="key" data-key="1">1</button>
+          <button class="key" data-key="2">2</button>
+          <button class="key" data-key="3">3</button>
+          <button class="key key-zero" data-key="0">0</button>
+          <button class="key key-del" data-key="back">⌫ Sil</button>
+        </div>
+
+        <div class="side-section">
+          <div class="muted" style="font-weight:700;">Destek Düzeyi</div>
+          <div class="mode-switch" id="supportSwitch">
+            <button data-mode="full" class="active">Tam<br>Destek</button>
+            <button data-mode="medium">Orta<br>Destek</button>
+            <button data-mode="free">Desteksiz</button>
+          </div>
+          <div class="toggle-row">
+            <span>Doğruda elle geç</span>
+            <label class="switch">
+              <input type="checkbox" id="manualNextToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="muted" id="sideStats">Hatalı deneme: 0</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ÖZET GÖRÜNÜMÜ -->
+  <main id="summaryView" class="view">
+    <section class="card summary-card">
+      <div class="summary-emoji">🎉</div>
+      <h2 id="summaryTitle">Etkinlik tamamlandı!</h2>
+      <p class="muted" id="summarySub">Tüm sorular kareli defterde başarıyla çözüldü.</p>
+      <div class="summary-stats">
+        <div class="stat-box"><strong id="sumSolved">0</strong><span>Çözülen soru</span></div>
+        <div class="stat-box"><strong id="sumErrors">0</strong><span>Hatalı deneme</span></div>
+        <div class="stat-box"><strong id="sumAccuracy">%100</strong><span>İlk deneme doğruluğu</span></div>
+      </div>
+      <div class="solve-controls">
+        <button class="btn" id="summaryHomeBtn">← Etkinliklere Dön</button>
+        <button class="btn btn-primary" id="summaryRetryBtn">↺ Aynı Soruları Yeniden Çöz</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ETKİNLİK OLUŞTUR / DÜZENLE MODAL -->
+<div class="modal-backdrop" id="activityModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Yeni Etkinlik Oluştur</h3>
+      <button class="btn btn-sm" data-close="activityModal">Kapat</button>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="actName">Etkinlik başlığı</label>
+        <input type="text" id="actName" placeholder="Örn: 3. Sınıf Kalanlı Bölme Çalışması">
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label for="actOp">İşlem türü</label>
+          <select id="actOp">
+            <option value="add">Toplama (+)</option>
+            <option value="sub">Çıkarma (−)</option>
+            <option value="mul">Çarpma (×)</option>
+            <option value="div" selected>Bölme (÷ Türk tipi)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="actSupport">Destek düzeyi</label>
+          <select id="actSupport">
+            <option value="full">Tam Destek (yönerge + vurgulama)</option>
+            <option value="medium">Orta Destek (sadece vurgulama)</option>
+            <option value="free">Desteksiz (serbest + Kontrol Et)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="radio-row">
+        <button type="button" class="btn btn-primary" id="srcRandomBtn">🎲 Rastgele üret</button>
+        <button type="button" class="btn" id="srcCustomBtn">✍ Soruları kendim yaz</button>
+      </div>
+
+      <div id="randomConfig" class="form-grid">
+        <div class="two-col">
+          <div class="field">
+            <label for="cfgDigitsA" id="lblDigitsA">Bölünen basamak sayısı</label>
+            <select id="cfgDigitsA">
+              <option value="1">1 basamaklı</option>
+              <option value="2">2 basamaklı</option>
+              <option value="3" selected>3 basamaklı</option>
+              <option value="4">4 basamaklı</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgDigitsB" id="lblDigitsB">Bölen basamak sayısı</label>
+            <select id="cfgDigitsB">
+              <option value="1" selected>1 basamaklı</option>
+              <option value="2">2 basamaklı</option>
+              <option value="3">3 basamaklı</option>
+            </select>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="field" id="cfgRuleWrap">
+            <label for="cfgRule" id="lblRule">Kalan durumu</label>
+            <select id="cfgRule"></select>
+          </div>
+          <div class="field">
+            <label for="cfgCount">Soru sayısı (1–15)</label>
+            <input type="number" id="cfgCount" min="1" max="15" value="5">
+          </div>
+        </div>
+      </div>
+
+      <div id="customConfig" class="field hidden">
+        <label for="cfgCustomText">Her satıra bir soru yazın</label>
+        <textarea id="cfgCustomText" rows="5" placeholder="181 / 14&#10;528 ÷ 12&#10;612 / 3"></textarea>
+        <div class="muted" style="margin-top:4px;">Kullanabileceğiniz işaretler: <code>+</code>, <code>-</code>, <code>x</code>/<code>×</code>/<code>*</code>, <code>/</code>/<code>:</code>/<code>÷</code></div>
+      </div>
+
+      <div class="toggle-row">
+        <span>Doğru yanıtta sonraki soruya elle geç</span>
+        <label class="switch">
+          <input type="checkbox" id="cfgManualNext" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="formError" class="form-err"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" data-close="activityModal">İptal</button>
+      <button class="btn" id="saveOnlyBtn">Kaydet</button>
+      <button class="btn btn-primary" id="saveAndStartBtn">Kaydet ve Başlat</button>
+    </div>
+  </div>
+</div>
+
+<!-- AYARLAR / YEDEKLEME MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Ayarlar ve Yedekleme</h3>
+      <button class="btn btn-sm" data-close="settingsModal">Kapat</button>
+    </div>
+    <div class="form-grid">
+      <div class="card" style="box-shadow:none;">
+        <h4 style="margin:0 0 6px;">Etkinlik yedekleme</h4>
+        <p class="muted" style="margin:0 0 12px;">
+          Etkinlikleriniz yalnızca bu tarayıcıda saklanır. İsterseniz JSON dosyası olarak indirip başka bir bilgisayarda geri yükleyebilirsiniz.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="downloadBackupBtn">⬇ Yedeği İndir</button>
+          <button class="btn" id="triggerRestoreBtn">⬆ Yedeği Geri Yükle…</button>
+          <input type="file" id="restoreFileInput" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <div class="card" style="box-shadow:none;">
+        <h4 style="margin:0 0 6px;">Kayıtlı tüm verileri temizle</h4>
+        <p class="muted" style="margin:0 0 10px;">Bu işlem tarayıcıdaki tüm etkinlik listesini siler.</p>
+        <button class="btn btn-danger btn-sm" id="clearAllDataBtn">Tüm etkinlikleri sil</button>
+      </div>
+      <div id="settingsMsg" class="form-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BAĞLANTI PAYLAŞIM YEDEK MODAL (clipboard engellenirse) -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Paylaşılabilir Bağlantı</h3>
+      <button class="btn btn-sm" data-close="shareModal">Kapat</button>
+    </div>
+    <p class="muted" style="margin-top:0;">
+      Bu bağlantıyı öğrencilerinize gönderdiğinizde etkinlik doğrudan aynı sorularla açılır.
+    </p>
+    <div class="field">
+      <textarea id="shareLinkArea" rows="4" readonly></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-primary" id="selectShareLinkBtn">Tümünü Seç ve Kopyala</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "dort-islem-atolyesi:activities:v1";
+  const SOUND_KEY = "dort-islem-atolyesi:sound:v1";
+
+  const OP_META = {
+    add: { name: "Toplama", symbol: "+", cls: "op-add", verb: "toplama" },
+    sub: { name: "Çıkarma", symbol: "−", cls: "op-sub", verb: "çıkarma" },
+    mul: { name: "Çarpma", symbol: "×", cls: "op-mul", verb: "çarpma" },
+    div: { name: "Bölme", symbol: "÷", cls: "op-div", verb: "bölme" },
+  };
+
+  const SUPPORT_NAMES = {
+    full: "Tam Destek",
+    medium: "Orta Destek",
+    free: "Desteksiz",
+  };
+
+  const PLACE_NAMES = ["Birler", "Onlar", "Yüzler", "Binler", "On binler", "Yüz binler"];
+
+  // Uygulama durumu
+  let activities = loadActivities();
+  let soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
+  let editingId = null;
+  let editorSource = "random";
+
+  let session = null;
+  // session = { activity, isShared, index, problemData, values, status, wrongCounts, stepIdx, activeId, stage, solved, totalErrors, firstTryCount, autoTimer, audioCtx, checkedFree }
+
+  // Kısa DOM seçicileri
+  const $ = (id) => document.getElementById(id);
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function uid() {
+    return "act_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
+
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function setView(name) {
+    ["homeView", "solveView", "summaryView"].forEach((id) => {
+      $(id).classList.toggle("active", id === name + "View");
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // Ses sentezi (dış dosya gerektirmez)
+  let audioCtx = null;
+  function beep(kind) {
+    if (!soundEnabled) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const playTone = (freq, start, dur, type = "sine", gainVal = 0.08) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(gainVal, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      };
+      if (kind === "ok") {
+        playTone(660, now, 0.1, "sine", 0.07);
+      } else if (kind === "bad") {
+        playTone(190, now, 0.18, "triangle", 0.09);
+      } else if (kind === "win") {
+        playTone(523.25, now, 0.14, "sine", 0.08);
+        playTone(659.25, now + 0.1, 0.14, "sine", 0.08);
+        playTone(783.99, now + 0.2, 0.24, "sine", 0.09);
+      }
+    } catch { /* ses desteklenmiyorsa sessiz devam */ }
+  }
+
+  function updateSoundBtn() {
+    $("soundToggleBtn").textContent = soundEnabled ? "🔊 Ses" : "🔇 Sessiz";
+  }
+
+  // LocalStorage
+  function loadActivities() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveActivities() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+    } catch { /* gizli modda sessiz devam */ }
+  }
+
+  // UTF-8 güvenli URL hash paylaşımı
+  function encodeActivity(act) {
+    const payload = {
+      v: 1,
+      n: act.name,
+      o: act.op,
+      s: act.support,
+      m: act.manualNext ? 1 : 0,
+      p: act.problems.map((q) => [q.a, q.b]),
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function decodeActivity(encoded) {
+    let b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    const data = JSON.parse(json);
+    if (!data || !OP_META[data.o] || !Array.isArray(data.p) || !data.p.length) return null;
+    const problems = data.p
+      .filter((pair) => Array.isArray(pair) && Number.isInteger(pair[0]) && Number.isInteger(pair[1]))
+      .map(([a, b]) => ({ a, b }))
+      .filter((q) => validateProblem(data.o, q.a, q.b) === null);
+    if (!problems.length) return null;
+    return {
+      id: "shared_" + uid(),
+      name: String(data.n || OP_META[data.o].name + " Etkinliği").slice(0, 80),
+      op: data.o,
+      support: SUPPORT_NAMES[data.s] ? data.s : "full",
+      manualNext: data.m !== 0,
+      problems,
+      completed: false,
+      bestErrors: null,
+      createdAt: Date.now(),
+    };
+  }
+
+  function shareUrlFor(act) {
+    const base = window.location.href.split("#")[0];
+    return `${base}#etkinlik=${encodeActivity(act)}`;
+  }
+
+  async function copyShareLink(act) {
+    const url = shareUrlFor(act);
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Bağlantı panoya kopyalandı!");
+        return;
+      } catch { /* fallback'e düş */ }
+    }
+    $("shareLinkArea").value = url;
+    $("shareModal").classList.add("open");
+    setTimeout(() => $("shareLinkArea").select(), 60);
+  }
+
+  // Soru doğrulama ve rastgele üretim
+  function validateProblem(op, a, b) {
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0) {
+      return "Sayılar negatif olmayan tam sayı olmalıdır.";
+    }
+    if (a > 99999 || b > 9999) {
+      return "En fazla 5 basamaklı ilk sayı ve 4 basamaklı ikinci sayı girilebilir.";
+    }
+    if (op === "sub" && b > a) {
+      return "Çıkarma işleminde eksilen sayı çıkandan küçük olamaz.";
+    }
+    if (op === "div") {
+      if (b < 1) return "Bölen 0 olamaz.";
+      if (b > 999) return "Bölen en fazla 3 basamaklı olabilir.";
+    }
+    if (op === "mul" && b > 999) {
+      return "İkinci çarpan en fazla 3 basamaklı olabilir.";
+    }
+    return null;
+  }
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function rangeForDigits(d, minFloor = 0) {
+    const min = d === 1 ? Math.max(1, minFloor) : Math.pow(10, d - 1);
+    const max = Math.pow(10, d) - 1;
+    return [min, max];
+  }
+
+  function hasCarryAdd(a, b) {
+    let c = 0;
+    while (a > 0 || b > 0) {
+      const s = (a % 10) + (b % 10) + c;
+      if (s >= 10) return true;
+      c = Math.floor(s / 10);
+      a = Math.floor(a / 10);
+      b = Math.floor(b / 10);
+    }
+    return false;
+  }
+
+  function hasBorrowSub(a, b) {
+    let br = 0;
+    while (a > 0 || b > 0) {
+      const da = (a % 10) - br;
+      const db = b % 10;
+      if (da < db) return true;
+      br = 0;
+      a = Math.floor(a / 10);
+      b = Math.floor(b / 10);
+    }
+    return false;
+  }
+
+  function generateProblems(op, dA, dB, rule, count) {
+    const list = [];
+    const seen = new Set();
+    let tries = 0;
+    while (list.length < count && tries < 600) {
+      tries++;
+      let a, b;
+      const [minA, maxA] = rangeForDigits(dA, 1);
+      const [minB, maxB] = rangeForDigits(dB, op === "div" ? 2 : 1);
+
+      if (op === "add") {
+        a = randInt(minA, maxA);
+        b = randInt(minB, maxB);
+        if (rule === "carry" && !hasCarryAdd(a, b)) continue;
+        if (rule === "nocarry" && hasCarryAdd(a, b)) continue;
+      } else if (op === "sub") {
+        a = randInt(minA, maxA);
+        b = randInt(minB, Math.min(maxB, a));
+        if (b > a || b < 1) continue;
+        if (rule === "borrow" && !hasBorrowSub(a, b)) continue;
+        if (rule === "noborrow" && hasBorrowSub(a, b)) continue;
+      } else if (op === "mul") {
+        a = randInt(minA, maxA);
+        b = randInt(minB, dB === 1 ? 9 : maxB);
+        if (dB === 1 && b < 2) continue;
+      } else if (op === "div") {
+        b = randInt(minB, maxB);
+        if (rule === "exact") {
+          const minQ = Math.max(2, Math.ceil(minA / b));
+          const maxQ = Math.floor(maxA / b);
+          if (minQ > maxQ) continue;
+          const q = randInt(minQ, maxQ);
+          a = b * q;
+        } else {
+          a = randInt(Math.max(minA, b + 1), Math.max(maxA, b + 2));
+          if (a < b) continue;
+          if (rule === "remainder" && a % b === 0) continue;
+        }
+      }
+
+      if (validateProblem(op, a, b) !== null) continue;
+      const key = `${a}_${b}`;
+      if (seen.has(key) && tries < 400) continue;
+      seen.add(key);
+      list.push({ a, b });
+    }
+    return list;
+  }
+
+  function parseCustomProblems(op, text) {
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return { error: "En az bir soru yazmalısınız." };
+    const problems = [];
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^(\d+)\s*[+\-−xX×*/:÷]\s*(\d+)$/);
+      if (!m) {
+        return { error: `${i + 1}. satır anlaşılamadı: "${lines[i]}". Örnek: 181 / 14` };
+      }
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      const err = validateProblem(op, a, b);
+      if (err) return { error: `${i + 1}. satır (${lines[i]}): ${err}` };
+      problems.push({ a, b });
+    }
+    if (problems.length > 25) return { error: "Bir etkinlikte en fazla 25 soru olabilir." };
+    return { problems };
+  }
+
+  // =========================================================================
+  // DÖRT İŞLEM ALGORİTMA MODELLEYİCİLERİ
+  // Her üretici şu yapıyı döndürür:
+  // { cols, rows, cells, hlines, vlines, guides, steps, summary, checkText, expr, stages, hasRowLabels }
+  // =========================================================================
+
+  // 1) TOPLAMA
+  function buildAddition(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    const sumStr = String(a + b);
+    const maxLen = Math.max(aStr.length, bStr.length);
+    const cols = Math.max(maxLen + 1, sumStr.length) + 1; // col 1: + işareti
+    const cells = [];
+    const steps = [];
+    const rightCol = cols;
+
+    // Satır 1: Elde
+    // Satır 2: 1. sayı
+    // Satır 3: + ve 2. sayı
+    // Çizgi: Satır 3 altı
+    // Satır 4: Sonuç
+    cells.push({ id: "lbl_carry", type: "label", row: 1, col: 1, span: 1, text: "Elde" });
+
+    for (let i = 0; i < aStr.length; i++) {
+      cells.push({
+        id: `a_${i}`, type: "static", row: 2,
+        col: rightCol - (aStr.length - 1 - i), text: aStr[i]
+      });
+    }
+    cells.push({ id: "op", type: "op", row: 3, col: Math.max(1, rightCol - maxLen), text: "+" });
+    for (let i = 0; i < bStr.length; i++) {
+      cells.push({
+        id: `b_${i}`, type: "static", row: 3,
+        col: rightCol - (bStr.length - 1 - i), text: bStr[i]
+      });
+    }
+
+    let carry = 0;
+    for (let k = 0; k < maxLen; k++) {
+      const col = rightCol - k;
+      const dA = k < aStr.length ? Number(aStr[aStr.length - 1 - k]) : 0;
+      const dB = k < bStr.length ? Number(bStr[bStr.length - 1 - k]) : 0;
+      const prevCarry = carry;
+      const total = dA + dB + prevCarry;
+      const digit = total % 10;
+      carry = Math.floor(total / 10);
+      const place = `${PLACE_NAMES[k] || (k + 1) + ". basamak"} basamağı`;
+
+      const resId = `sum_${k}`;
+      cells.push({ id: resId, type: "input", row: 4, col, expected: String(digit), kind: "main" });
+      steps.push({
+        id: resId,
+        prompt: `${place}: ${dA} + ${dB}${prevCarry ? ` + ${prevCarry} (elde)` : ""} toplamının ${k < maxLen - 1 && carry > 0 ? "birler basamağını" : "sonucunu"} yaz.`,
+        hint: `${dA} + ${dB}${prevCarry ? ` + ${prevCarry}` : ""} işlemini zihninden veya sayarak bul. Sonuç 10 veya büyükse birler basamağını alta yaz.`,
+      });
+
+      if (carry > 0) {
+        if (k < maxLen - 1) {
+          const cId = `carry_${k + 1}`;
+          cells.push({ id: cId, type: "input", row: 1, col: col - 1, expected: String(carry), kind: "carry", mini: true });
+          steps.push({
+            id: cId,
+            prompt: `Elde ${carry} var. Sol sütunun üstündeki elde kutusuna yaz.`,
+            hint: `Toplam 10'u geçtiği için onlar basamağını bir sonraki sütuna elde olarak taşı.`,
+          });
+        } else {
+          const extraId = `sum_${k + 1}`;
+          cells.push({ id: extraId, type: "input", row: 4, col: col - 1, expected: String(carry), kind: "main" });
+          steps.push({
+            id: extraId,
+            prompt: `Solda başka basamak kalmadığı için elde kalan değeri doğrudan sonucun soluna yaz.`,
+            hint: `${place} toplamı iki basamaklı çıktı; solundaki rakamı hemen yanına indir.`,
+          });
+        }
+      }
+    }
+
+    const hlines = [{ row: 3, colStart: Math.max(1, rightCol - maxLen), colSpan: Math.min(cols, maxLen + 1) }];
+
+    return {
+      cols,
+      rowHeights: ["calc(var(--cell) * 0.72)", "var(--cell)", "var(--cell)", "var(--cell)"],
+      cells,
+      hlines,
+      vlines: [],
+      guides: [],
+      steps,
+      expr: `${a} + ${b}`,
+      summary: `${a} + ${b} = ${a + b}`,
+      checkText: `Sağlama: ${a + b} − ${b} = ${a} ✓`,
+      remainderCellId: null,
+      stages: null,
+    };
+  }
+
+  // 2) ÇIKARMA (2 satır onluk bozma ile tüm durumları kapsar: 1000-1 ve 542-189 dâhil)
+  function buildSubtraction(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    const diff = a - b;
+    const diffStr = String(diff);
+    const len = aStr.length;
+    const cols = len + 1; // col 1: - işareti
+    const rightCol = cols;
+    const cells = [];
+    const steps = [];
+
+    // Satır 1: Üst bozma (gerekirse ikinci güncelleme)
+    // Satır 2: Alt bozma (ilk güncelleme)
+    // Satır 3: Eksilen (a)
+    // Satır 4: - ve Çıkan (b)
+    // Satır 5: Fark
+    const colOf = (idx) => rightCol - (len - 1 - idx); // idx: 0..len-1 (soldan sağa)
+    const lastNode = [];
+    const rowUsed = new Array(len).fill(0); // 0 -> row 2, 1 -> row 1
+
+    for (let i = 0; i < len; i++) {
+      const id = `a_${i}`;
+      cells.push({ id, type: "static", row: 3, col: colOf(i), text: aStr[i] });
+      lastNode.push(id);
+    }
+    cells.push({ id: "op", type: "op", row: 4, col: 1, text: "−" });
+    for (let i = 0; i < bStr.length; i++) {
+      cells.push({
+        id: `b_${i}`, type: "static", row: 4,
+        col: rightCol - (bStr.length - 1 - i), text: bStr[i]
+      });
+    }
+
+    const w = aStr.split("").map(Number);
+    const bArr = new Array(len).fill(0);
+    for (let i = 0; i < bStr.length; i++) {
+      bArr[len - 1 - i] = Number(bStr[bStr.length - 1 - i]);
+    }
+
+    const pushBorrowCell = (colIdx, newVal, prompt, hint) => {
+      const targetRow = rowUsed[colIdx] === 0 ? 2 : 1;
+      rowUsed[colIdx]++;
+      const id = `br_${colIdx}_${targetRow}`;
+      const expected = String(newVal);
+      const crossTarget = lastNode[colIdx];
+      lastNode[colIdx] = id;
+      cells.push({
+        id, type: "input", row: targetRow, col: colOf(colIdx),
+        expected, kind: "borrow", mini: true, twoDigit: expected.length > 1
+      });
+      steps.push({ id, prompt, hint, crossTarget });
+    };
+
+    for (let idx = len - 1; idx >= 0; idx--) {
+      if (w[idx] < bArr[idx]) {
+        // Sola doğru >0 olan ilk komşuyu bul
+        let j = idx - 1;
+        while (j >= 0 && w[j] === 0) j--;
+        for (let t = j; t < idx; t++) {
+          const oldLeft = w[t];
+          w[t] -= 1;
+          const placeL = PLACE_NAMES[len - 1 - t] || "Sol basamak";
+          pushBorrowCell(
+            t, w[t],
+            `${oldLeft} rakamından 1 onluk al. Kalan değeri üstteki kutuya yaz.`,
+            `${placeL} basamağındaki ${oldLeft} sayısından 1 eksilt: ${oldLeft} − 1.`
+          );
+
+          const oldRight = w[t + 1];
+          w[t + 1] += 10;
+          const placeR = PLACE_NAMES[len - 1 - (t + 1)] || "Sağ basamak";
+          pushBorrowCell(
+            t + 1, w[t + 1],
+            `Aldığın 1 onluğu ${oldRight} ile birleştirip üstteki kutuya yaz (2 basamaklı).`,
+            `${placeR} basamağındaki ${oldRight} sayısına 10 ekle: ${oldRight} + 10.`
+          );
+        }
+      }
+
+      const resDigit = w[idx] - bArr[idx];
+      // Solda anlamsız baştaki sıfırları zorunlu kılma (örn: 1000 - 1 = 999)
+      const isLeadingZero = idx < len - diffStr.length;
+      if (isLeadingZero && resDigit === 0) continue;
+
+      const resId = `diff_${idx}`;
+      cells.push({ id: resId, type: "input", row: 5, col: colOf(idx), expected: String(resDigit), kind: "main" });
+      const place = `${PLACE_NAMES[len - 1 - idx] || "Basamak"} basamağı`;
+      steps.push({
+        id: resId,
+        prompt: `${place}: ${w[idx]} − ${bArr[idx]} sonucunu yaz.`,
+        hint: `${bArr[idx]} sayısından ${w[idx]} sayısına kadar ileri sayarak farkı bul.`,
+      });
+    }
+
+    const hasTopBorrow = rowUsed.some((u) => u >= 2);
+    const rowHeights = hasTopBorrow
+      ? ["calc(var(--cell) * 0.72)", "calc(var(--cell) * 0.72)", "var(--cell)", "var(--cell)", "var(--cell)"]
+      : ["0px", "calc(var(--cell) * 0.72)", "var(--cell)", "var(--cell)", "var(--cell)"];
+
+    return {
+      cols,
+      rowHeights,
+      cells,
+      hlines: [{ row: 4, colStart: 1, colSpan: cols }],
+      vlines: [],
+      guides: [],
+      steps,
+      expr: `${a} − ${b}`,
+      summary: `${a} − ${b} = ${diff}`,
+      checkText: `Sağlama: ${diff} + ${b} = ${a} ✓`,
+      remainderCellId: null,
+      stages: null,
+    };
+  }
+
+  // 3) ÇARPMA (1 ve çok basamaklı çarpan, her satırda temiz elde yönetimi)
+  function buildMultiplication(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    const prod = a * b;
+    const prodStr = String(prod);
+    const maxLen = Math.max(aStr.length, bStr.length, prodStr.length);
+    const cols = maxLen + 1;
+    const rightCol = cols;
+    const cells = [];
+    const steps = [];
+    const stages = {}; // stageId -> { label, highlightBCol }
+
+    // 0 ile çarpma kısayolu
+    if (a === 0 || b === 0) {
+      for (let i = 0; i < aStr.length; i++) {
+        cells.push({ id: `a_${i}`, type: "static", row: 1, col: rightCol - (aStr.length - 1 - i), text: aStr[i] });
+      }
+      cells.push({ id: "op", type: "op", row: 2, col: Math.max(1, rightCol - Math.max(aStr.length, bStr.length)), text: "×" });
+      for (let i = 0; i < bStr.length; i++) {
+        cells.push({ id: `b_${i}`, type: "static", row: 2, col: rightCol - (bStr.length - 1 - i), text: bStr[i] });
+      }
+      cells.push({ id: "zero_res", type: "input", row: 3, col: rightCol, expected: "0", kind: "main" });
+      steps.push({
+        id: "zero_res",
+        prompt: "Bir sayı 0 ile çarpılırsa sonuç kaç olur?",
+        hint: "0, çarpma işleminde yutan elemandır.",
+      });
+      return {
+        cols,
+        rowHeights: ["var(--cell)", "var(--cell)", "var(--cell)"],
+        cells,
+        hlines: [{ row: 2, colStart: 1, colSpan: cols }],
+        vlines: [],
+        guides: [],
+        steps,
+        expr: `${a} × ${b}`,
+        summary: `${a} × ${b} = 0`,
+        checkText: "0 ile yapılan her çarpımın sonucu 0'dır ✓",
+        remainderCellId: null,
+        stages: null,
+      };
+    }
+
+    // Satır 1: Elde satırı (stage'e göre değişir)
+    // Satır 2: a
+    // Satır 3: × ve b
+    // Çizgi Satır 3 altı
+    // Satır 4 .. 4 + bLen - 1: kısmi çarpımlar
+    const multi = bStr.length > 1;
+    const rowHeights = ["calc(var(--cell) * 0.72)", "var(--cell)", "var(--cell)"];
+    const hlines = [{ row: 3, colStart: 1, colSpan: cols }];
+
+    for (let i = 0; i < aStr.length; i++) {
+      cells.push({ id: `a_${i}`, type: "static", row: 2, col: rightCol - (aStr.length - 1 - i), text: aStr[i] });
+    }
+    cells.push({ id: "op", type: "op", row: 3, col: Math.max(1, rightCol - Math.max(aStr.length, bStr.length)), text: "×" });
+    for (let i = 0; i < bStr.length; i++) {
+      cells.push({
+        id: `b_${i}`, type: "static", row: 3,
+        col: rightCol - (bStr.length - 1 - i), text: bStr[i], bIdx: bStr.length - 1 - i
+      });
+    }
+
+    const partials = [];
+    for (let p = 0; p < bStr.length; p++) {
+      const bDigit = Number(bStr[bStr.length - 1 - p]);
+      const stageId = `p${p}`;
+      const row = 4 + p;
+      rowHeights.push("var(--cell)");
+      stages[stageId] = {
+        label: multi
+          ? `${p + 1}. adım: ${PLACE_NAMES[p]} basamağı (${bDigit}) ile çarpım`
+          : `Çarpım (${bDigit} ile)`,
+        activeBIdx: p,
+      };
+
+      // Kaydırma göstergesi
+      for (let sh = 0; sh < p; sh++) {
+        cells.push({ id: `shift_${p}_${sh}`, type: "shift", row, col: rightCol - sh });
+      }
+
+      let carry = 0;
+      const pDigits = new Map(); // col -> digit
+      for (let k = 0; k < aStr.length; k++) {
+        const col = rightCol - p - k;
+        const aDigit = Number(aStr[aStr.length - 1 - k]);
+        const prevCarry = carry;
+        const val = aDigit * bDigit + prevCarry;
+        const dig = val % 10;
+        carry = Math.floor(val / 10);
+
+        const id = `mul_${p}_${k}`;
+        pDigits.set(col, dig);
+        cells.push({ id, type: "input", row, col, expected: String(dig), kind: "main" });
+        steps.push({
+          id, stage: stageId,
+          prompt: `${bDigit} × ${aDigit}${prevCarry ? ` + ${prevCarry} (elde)` : ""} sonucunun ${k < aStr.length - 1 && carry > 0 ? "birler basamağını" : "değerini"} yaz.`,
+          hint: `${bDigit} ile ${aDigit} sayısını çarp${prevCarry ? `, ardından elde ${prevCarry} ekle` : ""}.`,
+        });
+
+        if (carry > 0) {
+          if (k < aStr.length - 1) {
+            const cId = `mcarry_${p}_${k + 1}`;
+            cells.push({
+              id: cId, type: "input", row: 1, col: rightCol - k - 1,
+              expected: String(carry), kind: "carry", mini: true, stage: stageId
+            });
+            steps.push({
+              id: cId, stage: stageId,
+              prompt: `Elde ${carry} var. Çarpanın üstündeki elde kutusuna yaz.`,
+              hint: `Çarpım 10 veya büyük çıktığı için onlar basamağını elde olarak sola taşı.`,
+            });
+          } else {
+            const exId = `mul_${p}_${k + 1}`;
+            pDigits.set(col - 1, carry);
+            cells.push({ id: exId, type: "input", row, col: col - 1, expected: String(carry), kind: "main" });
+            steps.push({
+              id: exId, stage: stageId,
+              prompt: `Kalan elde ${carry} rakamını bu satırın hemen soluna yaz.`,
+              hint: `Çarpılacak başka basamak kalmadı; onlar basamağını doğrudan yanına yaz.`,
+            });
+          }
+        }
+      }
+      partials.push(pDigits);
+    }
+
+    if (multi) {
+      const lastPartialRow = 3 + bStr.length;
+      const sumCarryRow = lastPartialRow + 1;
+      const sumRow = sumCarryRow + 1;
+      cells.push({ id: "plus_op", type: "op", row: lastPartialRow, col: 1, text: "+" });
+      hlines.push({ row: lastPartialRow, colStart: 1, colSpan: cols });
+      rowHeights.push("calc(var(--cell) * 0.68)");
+      rowHeights.push("var(--cell)");
+      stages["sum"] = { label: "Son adım: Kısmi çarpımları topla", activeBIdx: -1 };
+      cells.push({ id: "lbl_sum_carry", type: "label", row: sumCarryRow, col: 1, text: "Elde", stage: "sum" });
+
+      let carry = 0;
+      for (let k = 0; k < prodStr.length; k++) {
+        const col = rightCol - k;
+        let colSum = carry;
+        const terms = [];
+        for (const pMap of partials) {
+          if (pMap.has(col)) {
+            colSum += pMap.get(col);
+            terms.push(pMap.get(col));
+          }
+        }
+        const prevCarry = carry;
+        const dig = colSum % 10;
+        carry = Math.floor(colSum / 10);
+
+        const sId = `msum_${k}`;
+        cells.push({ id: sId, type: "input", row: sumRow, col, expected: String(dig), kind: "main" });
+        const termDesc = terms.length ? terms.join(" + ") : "0";
+        steps.push({
+          id: sId, stage: "sum",
+          prompt: `Toplama (${PLACE_NAMES[k] || "basamak"}): ${termDesc}${prevCarry ? ` + ${prevCarry} (elde)` : ""} sonucunu yaz.`,
+          hint: `Aynı sütundaki kısmi çarpım rakamlarını${prevCarry ? ` ve elde ${prevCarry} değerini` : ""} topla.`,
+        });
+
+        if (carry > 0 && k < prodStr.length - 1) {
+          const scId = `mscarry_${k + 1}`;
+          cells.push({
+            id: scId, type: "input", row: sumCarryRow, col: col - 1,
+            expected: String(carry), kind: "carry", mini: true, stage: "sum"
+          });
+          steps.push({
+            id: scId, stage: "sum",
+            prompt: `Toplama eldesi (${carry}) değerini bir sonraki sütunun üstüne yaz.`,
+            hint: `Sütun toplamı 10'u geçti; eldeyi sola taşı.`,
+          });
+        }
+      }
+    }
+
+    return {
+      cols,
+      rowHeights,
+      cells,
+      hlines,
+      vlines: [],
+      guides: [],
+      steps,
+      expr: `${a} × ${b}`,
+      summary: `${a} × ${b} = ${prod}`,
+      checkText: `Sağlama: ${prod} ÷ ${b} = ${a} ✓`,
+      remainderCellId: null,
+      stages,
+    };
+  }
+
+  // 4) TÜRK TİPİ UZUN BÖLME (Bölünen | Bölen / Bölüm)
+  function buildDivision(a, b) {
+    const aStr = String(a);
+    const bStr = String(b);
+    const qTotal = Math.floor(a / b);
+    const rTotal = a % b;
+    const qTotalStr = String(qTotal);
+    const lenA = aStr.length;
+    const rightWidth = Math.max(bStr.length, qTotalStr.length);
+    const leftCols = lenA + 1; // col 1: '-' işareti, cols 2..lenA+1: Bölünen
+    const rightStart = leftCols + 1;
+    const cols = leftCols + rightWidth;
+
+    const cells = [];
+    const steps = [];
+    const hlines = [{ row: 1, colStart: rightStart, colSpan: rightWidth }];
+    const guides = [];
+
+    // Satır 1: Bölünen (sol) | Bölen (sağ)
+    for (let i = 0; i < lenA; i++) {
+      cells.push({ id: `div_a_${i}`, type: "static", row: 1, col: 2 + i, text: aStr[i] });
+    }
+    for (let i = 0; i < bStr.length; i++) {
+      cells.push({ id: `div_b_${i}`, type: "static", row: 1, col: rightStart + i, text: bStr[i] });
+    }
+
+    let qIdx = 0;
+    let maxRow = 2;
+    let lastRemCellId = null;
+
+    // İlk bölünebilir parçayı al
+    let pos = 0;
+    let cur = 0;
+    while (pos < lenA) {
+      cur = cur * 10 + Number(aStr[pos]);
+      pos++;
+      if (cur >= b) break;
+    }
+
+    // Bölünen < Bölen durumu (örn: 12 ÷ 25 = 0, K:12)
+    if (cur < b) {
+      const qId = `q_0`;
+      cells.push({ id: qId, type: "input", row: 2, col: rightStart, expected: "0", kind: "quotient" });
+      steps.push({
+        id: qId,
+        prompt: `${cur} içinde ${b} yok. Bölüme 0 yaz.`,
+        hint: `Bölünen (${cur}), bölenden (${b}) küçük olduğu için bölüm 0, kalan ${cur} olur.`,
+      });
+      return {
+        cols,
+        rowHeights: Array.from({ length: 2 }, () => "var(--cell)"),
+        cells,
+        hlines,
+        vlines: [{ col: rightStart, rowStart: 1, rowSpan: 2 }],
+        guides,
+        steps,
+        expr: `${a} ÷ ${b}`,
+        summary: `Bölüm: 0  ·  Kalan: ${cur}`,
+        checkText: `Sağlama: ${b} × 0 + ${cur} = ${a} ✓`,
+        remainderCellId: null,
+        stages: null,
+      };
+    }
+
+    let curRow = 1; // İlk çarpma satırı Row 2'den başlar
+
+    while (true) {
+      const endCol = 1 + pos; // 1-indeksli son sütun (aStr[pos-1] ile hizalı)
+      const qDigit = Math.floor(cur / b);
+      const qId = `q_${qIdx}`;
+      cells.push({ id: qId, type: "input", row: 2, col: rightStart + qIdx, expected: String(qDigit), kind: "quotient" });
+      qIdx++;
+
+      if (qDigit === 0) {
+        steps.push({
+          id: qId,
+          prompt: `${cur} içinde ${b} yok. Bölüme 0 yaz.`,
+          hint: `İndirdiğin rakamdan sonra oluşan ${cur} sayısı ${b} sayısından küçük. Bölüme 0 yazıp varsa sıradaki rakamı indir.`,
+        });
+      } else {
+        const multLow = Math.max(1, qDigit - 1);
+        const multHigh = Math.min(9, qDigit + 1);
+        steps.push({
+          id: qId,
+          prompt: `${cur} içinde ${b} kaç kere var? Bölüme yaz.`,
+          hint: `Deneyerek bul: ${b} × ? ≤ ${cur}. (Örneğin ${b} × ${multLow} ve ${b} × ${multHigh} değerlerini düşün.)`,
+        });
+
+        // Çarpım satırı (soldan sağa yazmak doğaldır: örn. 2×14 = 28)
+        const prodVal = qDigit * b;
+        const prodStr = String(prodVal);
+        const prodRow = curRow + 1;
+        const prodStartCol = endCol - prodStr.length + 1;
+        const minusCol = prodStartCol - 1;
+        maxRow = Math.max(maxRow, prodRow);
+
+        cells.push({ id: `dminus_${prodRow}`, type: "op", row: prodRow, col: minusCol, text: "−" });
+        for (let i = 0; i < prodStr.length; i++) {
+          const pId = `dprod_${prodRow}_${i}`;
+          cells.push({ id: pId, type: "input", row: prodRow, col: prodStartCol + i, expected: prodStr[i], kind: "product" });
+          steps.push({
+            id: pId,
+            prompt: `${qDigit} × ${b} çarpımını ${cur} sayısının altına yaz (${i + 1}. rakam).`,
+            hint: `${qDigit} ile ${b} sayısını çarp ve sonucu sola doğru hizalı yerleştir.`,
+          });
+        }
+
+        const curStartCol = endCol - String(cur).length + 1;
+        const lineStart = Math.min(minusCol, curStartCol);
+        hlines.push({ row: prodRow, colStart: lineStart, colSpan: endCol - lineStart + 1, thin: true });
+
+        // Fark satırı (sağdan sola birler basamağından çıkararak yazılır)
+        const remVal = cur - prodVal;
+        const remStr = String(remVal);
+        const remRow = prodRow + 1;
+        const remStartCol = endCol - remStr.length + 1;
+        maxRow = Math.max(maxRow, remRow);
+
+        for (let i = remStr.length - 1; i >= 0; i--) {
+          const rId = `drem_${remRow}_${i}`;
+          cells.push({ id: rId, type: "input", row: remRow, col: remStartCol + i, expected: remStr[i], kind: "rem" });
+          lastRemCellId = rId;
+          steps.push({
+            id: rId,
+            prompt: `Çıkarma yap: ${cur} − ${prodVal} farkının ${remStr.length - 1 - i === 0 ? "birler" : "onlar/yüzler"} basamağını çizginin altına yaz.`,
+            hint: `${prodVal} sayısından ${cur} sayısına kaç kaldığını hesapla.`,
+          });
+        }
+        cur = remVal;
+        curRow = remRow;
+      }
+
+      // İndirilecek başka rakam var mı?
+      if (pos >= lenA) break;
+
+      const dropDigit = aStr[pos];
+      const dropCol = 2 + pos;
+      const dropId = `ddrop_${pos}`;
+      // Eğer henüz hiç çıkarma yapılmadıysa (teorik güvenlik) curRow = 2
+      const targetRow = curRow;
+      maxRow = Math.max(maxRow, targetRow);
+
+      cells.push({ id: dropId, type: "input", row: targetRow, col: dropCol, expected: dropDigit, kind: "drop" });
+      if (targetRow >= 3) {
+        guides.push({ stepId: dropId, col: dropCol, rowStart: 2, rowSpan: targetRow - 2 });
+      }
+      steps.push({
+        id: dropId,
+        prompt: `Bölünenin sıradaki rakamını (${dropDigit}) aşağı indir.`,
+        hint: `Yukarıdaki ok boyunca ${dropDigit} rakamını çizginin altındaki kutuya yaz.`,
+      });
+      lastRemCellId = dropId;
+      cur = cur * 10 + Number(dropDigit);
+      pos++;
+    }
+
+    const rowHeights = Array.from({ length: maxRow }, () => "var(--cell)");
+    return {
+      cols,
+      rowHeights,
+      cells,
+      hlines,
+      vlines: [{ col: rightStart, rowStart: 1, rowSpan: Math.max(2, maxRow) }],
+      guides,
+      steps,
+      expr: `${a} ÷ ${b}`,
+      summary: `Bölüm: ${qTotal}  ·  Kalan: ${rTotal}`,
+      checkText: `Sağlama: ${b} × ${qTotal} + ${rTotal} = ${a} ✓`,
+      remainderCellId: rTotal > 0 ? null : lastRemCellId,
+      remainderVal: rTotal,
+      stages: null,
+    };
+  }
+
+  function buildProblem(op, a, b) {
+    if (op === "add") return buildAddition(a, b);
+    if (op === "sub") return buildSubtraction(a, b);
+    if (op === "mul") return buildMultiplication(a, b);
+    return buildDivision(a, b);
+  }
+
+  // =========================================================================
+  // ANA EKRAN RENDER
+  // =========================================================================
+  function renderHome() {
+    const listEl = $("activityList");
+    if (!activities.length) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          Henüz kayıtlı bir etkinliğiniz yok.<br>
+          Yukarıdan hızlı bir alıştırma başlatabilir ya da <strong>+ Etkinlik Oluştur</strong> ile kendi soru setinizi hazırlayabilirsiniz.
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = activities.map((act) => {
+      const m = OP_META[act.op];
+      const statusChip = act.completed
+        ? `<span class="chip chip-ok">Tamamlandı ✓</span>`
+        : `<span class="chip">${act.problems.length} soru</span>`;
+      return `
+        <div class="activity-item">
+          <div class="activity-left">
+            <div class="op-tile ${m.cls}" style="padding:0; border:none; background:none; pointer-events:none;">
+              <div class="op-badge">${m.symbol}</div>
+            </div>
+            <div class="activity-meta">
+              <h4>${escapeHtml(act.name)}</h4>
+              <div class="chips">
+                <span class="chip chip-blue">${m.name}</span>
+                <span class="chip">${SUPPORT_NAMES[act.support]}</span>
+                ${statusChip}
+              </div>
+            </div>
+          </div>
+          <div class="activity-actions">
+            <button class="btn btn-primary btn-sm" data-act="play" data-id="${act.id}">▶ Çöz</button>
+            <button class="btn btn-sm" data-act="share" data-id="${act.id}">🔗 Link</button>
+            <button class="btn btn-sm" data-act="edit" data-id="${act.id}">Düzenle</button>
+            <button class="btn btn-danger btn-sm" data-act="del" data-id="${act.id}">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll("button[data-act]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.id;
+        const act = activities.find((x) => x.id === id);
+        if (!act) return;
+        const type = btn.dataset.act;
+        if (type === "play") startActivity(act, false);
+        else if (type === "share") copyShareLink(act);
+        else if (type === "edit") openActivityModal(act);
+        else if (type === "del") {
+          if (confirm(`"${act.name}" etkinliğini silmek istediğinize emin misiniz?`)) {
+            activities = activities.filter((x) => x.id !== id);
+            saveActivities();
+            renderHome();
+            showToast("Etkinlik silindi.");
+          }
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // ÇÖZÜM OTURUMU
+  // =========================================================================
+  function startActivity(act, isShared) {
+    session = {
+      activity: act,
+      isShared: Boolean(isShared),
+      index: 0,
+      totalErrors: 0,
+      firstTryCorrect: 0,
+      problemErrors: 0,
+      autoTimer: null,
+    };
+    $("solveTitle").textContent = act.name;
+    $("sharedBanner").classList.toggle("hidden", !isShared);
+    $("manualNextToggle").checked = act.manualNext !== false;
+    setView("solve");
+    loadQuestion(0);
+  }
+
+  function loadQuestion(idx) {
+    clearTimeout(session.autoTimer);
+    session.index = idx;
+    session.problemErrors = 0;
+    const act = session.activity;
+    const q = act.problems[idx];
+    const data = buildProblem(act.op, q.a, q.b);
+
+    session.data = data;
+    session.values = new Map();
+    session.status = new Map(); // id -> 'correct' | 'wrong' | 'pending' | 'missing'
+    session.crossed = new Set();
+    session.stepIdx = 0;
+    session.solved = false;
+    session.activeId = data.steps.length ? data.steps[0].id : null;
+    session.currentStage = data.steps.length ? (data.steps[0].stage || null) : null;
+
+    $("qCounter").textContent = `Soru ${idx + 1} / ${act.problems.length}`;
+    $("problemExpr").textContent = data.expr;
+    $("progressBar").style.width = `${Math.round((idx / act.problems.length) * 100)}%`;
+    $("prevQuestionBtn").disabled = idx === 0;
+    $("nextQuestionBtn").classList.add("hidden");
+    $("nextQuestionBtn").textContent = idx === act.problems.length - 1 ? "Özeti Gör →" : "Sonraki Soru →";
+    $("hintBox").classList.add("hidden");
+    $("sideStats").textContent = `Hatalı deneme: ${session.totalErrors}`;
+
+    syncSupportUI();
+    renderGrid();
+    updateFeedback();
+  }
+
+  function syncSupportUI() {
+    const mode = session.activity.support;
+    $("supportSwitch").querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    $("checkFreeBtn").classList.toggle("hidden", mode !== "free" || session.solved);
+    $("hintBtn").classList.toggle("hidden", mode === "free" || session.solved);
+  }
+
+  function isScratchCell(cell) {
+    return session.activity.support === "free" && (cell.kind === "carry" || cell.kind === "borrow");
+  }
+
+  function renderGrid() {
+    const { data, values, status, crossed, activeId, currentStage, solved } = session;
+    const mode = session.activity.support;
+    const grid = $("mathGrid");
+    grid.style.gridTemplateColumns = `repeat(${data.cols}, var(--cell))`;
+    grid.style.gridTemplateRows = data.rowHeights.join(" ");
+
+    // Aşama etiketi (çarpma)
+    const stageBadge = $("stageBadge");
+    if (data.stages && currentStage && data.stages[currentStage] && !solved && mode !== "free") {
+      stageBadge.textContent = data.stages[currentStage].label;
+      stageBadge.classList.remove("hidden");
+    } else {
+      stageBadge.classList.add("hidden");
+    }
+
+    const activeBIdx = (data.stages && currentStage && data.stages[currentStage] && mode !== "free" && !solved)
+      ? data.stages[currentStage].activeBIdx
+      : -1;
+
+    const parts = [];
+
+    // İndirme okları (bölme)
+    for (const g of data.guides) {
+      const isActive = !solved && g.stepId === activeId && mode !== "free";
+      parts.push(`
+        <div class="drop-guide ${isActive ? "active" : ""}"
+             style="grid-row:${g.rowStart} / span ${g.rowSpan}; grid-column:${g.col};">
+          <div class="drop-guide-line"></div>
+        </div>
+      `);
+    }
+
+    // Hücreler
+    for (const c of data.cells) {
+      const style = `grid-row:${c.row}; grid-column:${c.col};`;
+      if (c.type === "static") {
+        const isCross = crossed.has(c.id);
+        const isActB = c.bIdx !== undefined && c.bIdx === activeBIdx;
+        parts.push(`<div class="cell cell-static ${isCross ? "crossed" : ""} ${isActB ? "cell-op active-mul" : ""}" style="${style}">${escapeHtml(c.text)}</div>`);
+      } else if (c.type === "op") {
+        parts.push(`<div class="cell cell-op" style="${style}">${escapeHtml(c.text)}</div>`);
+      } else if (c.type === "shift") {
+        parts.push(`<div class="cell cell-shift-dot" style="${style}"></div>`);
+      } else if (c.type === "label") {
+        const hide = (c.stage && c.stage !== currentStage && !solved) || (mode === "free" && c.id === "lbl_carry");
+        parts.push(`<div class="cell-label-row ${hide ? "hidden-stage" : ""}" style="${style}">${escapeHtml(c.text)}</div>`);
+      } else if (c.type === "input") {
+        const val = values.get(c.id) || "";
+        const st = status.get(c.id) || "";
+        const isCross = crossed.has(c.id);
+        const scratch = isScratchCell(c);
+
+        // Çok basamaklı çarpmada başka aşamanın elde kutularını gizle
+        const wrongStageCarry = c.stage && mode !== "free" && !solved && c.stage !== currentStage;
+        const hideFreeCarry = mode === "free" && c.stage && c.stage !== "sum" && c.kind === "carry";
+
+        let cls = "cell cell-input";
+        if (c.mini) cls += " mini";
+        if (c.twoDigit || val.length > 1) cls += " two-digit";
+        if (isCross) cls += " crossed";
+        if (wrongStageCarry || hideFreeCarry) cls += " hidden-stage";
+
+        if (solved) {
+          if (scratch && !val) cls += " locked";
+          else if (st === "correct") cls += " correct";
+          else cls += " editable";
+          if (c.id === data.remainderCellId) cls += " remainder-highlight";
+        } else if (mode === "free") {
+          if (scratch) cls += " scratch";
+          else cls += " editable";
+          if (c.id === activeId) cls += " active";
+          if (st === "correct") cls += " correct";
+          else if (st === "wrong") cls += " wrong";
+          else if (st === "missing") cls += " missing-warn";
+        } else {
+          if (st === "correct") cls += " correct";
+          else if (c.id === activeId) {
+            cls += " active";
+            if (st === "wrong") cls += " wrong";
+            else if (st === "pending") cls += " pending";
+          } else {
+            cls += " locked";
+          }
+        }
+        if (!val) cls += " empty";
+
+        parts.push(`<div class="${cls}" data-cell-id="${c.id}" style="${style}" tabindex="0">${escapeHtml(val)}</div>`);
+      }
+    }
+
+    // Yatay çizgiler
+    for (const h of data.hlines) {
+      parts.push(`<div class="grid-hline ${h.thin ? "thin" : ""}" style="grid-row:${h.row}; grid-column:${h.colStart} / span ${h.colSpan};"></div>`);
+    }
+    // Dikey çizgiler (Türk tipi bölme)
+    for (const v of data.vlines) {
+      parts.push(`<div class="grid-vline" style="grid-row:${v.rowStart} / span ${v.rowSpan}; grid-column:${v.col};"></div>`);
+    }
+
+    grid.innerHTML = parts.join("");
+
+    // Tıklama seçimi (desteksiz modda serbest, diğerlerinde sadece aktif kutu)
+    grid.querySelectorAll(".cell-input").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (session.solved) return;
+        const id = el.dataset.cellId;
+        if (session.activity.support === "free") {
+          if (session.status.get(id) === "correct") return;
+          session.activeId = id;
+          renderGrid();
+        }
+      });
+    });
+  }
+
+  function updateFeedback(customText = null, customKind = null) {
+    const box = $("feedbackBox");
+    const { data, solved, stepIdx, activity } = session;
+    const mode = activity.support;
+
+    if (solved) {
+      box.className = "feedback ok";
+      box.innerHTML = `<div>🎉 Doğru! ${escapeHtml(data.summary)}</div><div class="check-line">${escapeHtml(data.checkText)}</div>`;
+      return;
+    }
+
+    if (customText) {
+      box.className = "feedback " + (customKind || "info");
+      box.textContent = customText;
+      return;
+    }
+
+    if (mode === "free") {
+      box.className = "feedback info";
+      box.textContent = "Kutulara rakamları yazıp bitirdiğinizde “Kontrol Et” düğmesine basın.";
+    } else if (mode === "medium") {
+      box.className = "feedback info";
+      box.textContent = "Vurgulanan kutuyu doldurun.";
+    } else {
+      const step = data.steps[stepIdx];
+      box.className = "feedback info";
+      box.textContent = step ? step.prompt : "";
+    }
+  }
+
+  function handleDigitInput(digit) {
+    if (!session || session.solved) return;
+    const { data, values, status, activity } = session;
+    const mode = activity.support;
+    const id = session.activeId;
+    if (!id) return;
+
+    const cell = data.cells.find((c) => c.id === id);
+    if (!cell || cell.type !== "input") return;
+
+    // Desteksiz mod: serbest giriş
+    if (mode === "free") {
+      if (status.get(id) === "correct") return;
+      const curVal = status.get(id) === "wrong" ? "" : (values.get(id) || "");
+      const maxLen = cell.twoDigit ? 2 : 1;
+      const nextVal = (curVal.length >= maxLen ? digit : curVal + digit);
+      values.set(id, nextVal);
+      if (status.get(id) === "wrong" || status.get(id) === "missing") status.delete(id);
+
+      // Bir sonraki boş zorunlu kutuya atla (yalnızca tek basamak veya 2 basamak dolduğunda)
+      if (nextVal.length >= maxLen && !isScratchCell(cell)) {
+        const idx = data.steps.findIndex((s) => s.id === id);
+        if (idx >= 0) {
+          for (let j = idx + 1; j < data.steps.length; j++) {
+            const nxt = data.cells.find((x) => x.id === data.steps[j].id);
+            if (!isScratchCell(nxt) && status.get(nxt.id) !== "correct" && !(values.get(nxt.id) || "")) {
+              session.activeId = nxt.id;
+              break;
+            }
+          }
+        }
+      }
+      renderGrid();
+      return;
+    }
+
+    // Tam & Orta Destek: anlık adım kontrolü
+    const step = data.steps[session.stepIdx];
+    if (!step || step.id !== id) return;
+    const expected = cell.expected;
+    const curVal = status.get(id) === "wrong" ? "" : (values.get(id) || "");
+    const nextVal = curVal + digit;
+
+    // 2 basamaklı onluk bozma kutusu (ilk rakamda hemen kırmızı yakma!)
+    if (expected.length === 2 && nextVal.length === 1) {
+      values.set(id, nextVal);
+      status.set(id, "pending");
+      renderGrid();
+      return;
+    }
+
+    values.set(id, nextVal);
+    if (nextVal === expected) {
+      status.set(id, "correct");
+      if (step.crossTarget) session.crossed.add(step.crossTarget);
+      $("hintBox").classList.add("hidden");
+      beep("ok");
+      session.stepIdx++;
+      if (session.stepIdx >= data.steps.length) {
+        finishQuestion();
+      } else {
+        const nextStep = data.steps[session.stepIdx];
+        session.activeId = nextStep.id;
+        session.currentStage = nextStep.stage || null;
+        renderGrid();
+        updateFeedback();
+      }
+    } else {
+      status.set(id, "wrong");
+      session.totalErrors++;
+      session.problemErrors++;
+      $("sideStats").textContent = `Hatalı deneme: ${session.totalErrors}`;
+      beep("bad");
+      renderGrid();
+      updateFeedback("Olmadı, tekrar dene!", "bad");
+    }
+  }
+
+  function handleBackspace() {
+    if (!session || session.solved) return;
+    const id = session.activeId;
+    if (!id || session.status.get(id) === "correct") return;
+    const curVal = session.values.get(id) || "";
+    if (!curVal) return;
+    session.values.set(id, curVal.slice(0, -1));
+    if (session.status.get(id) === "wrong" || session.status.get(id) === "pending") {
+      session.status.delete(id);
+    }
+    renderGrid();
+  }
+
+  function checkFreeMode() {
+    if (!session || session.solved) return;
+    const { data, values, status } = session;
+    const requiredCells = data.cells.filter((c) => c.type === "input" && !isScratchCell(c));
+
+    let missingCount = 0;
+    let wrongCount = 0;
+    let firstWrongId = null;
+    let firstMissingId = null;
+
+    for (const c of requiredCells) {
+      const val = (values.get(c.id) || "").trim();
+      if (!val) {
+        status.set(c.id, "missing");
+        missingCount++;
+        if (!firstMissingId) firstMissingId = c.id;
+      } else if (val === c.expected) {
+        status.set(c.id, "correct");
+      } else {
+        status.set(c.id, "wrong");
+        wrongCount++;
+        if (!firstWrongId) firstWrongId = c.id;
+      }
+    }
+
+    if (missingCount > 0 && wrongCount === 0) {
+      session.activeId = firstMissingId;
+      beep("bad");
+      renderGrid();
+      updateFeedback(`${missingCount} kutu boş kaldı. Lütfen tamamlayıp tekrar kontrol et.`, "warn");
+      return;
+    }
+
+    if (wrongCount > 0 || missingCount > 0) {
+      session.totalErrors += wrongCount;
+      session.problemErrors += wrongCount;
+      $("sideStats").textContent = `Hatalı deneme: ${session.totalErrors}`;
+      session.activeId = firstWrongId || firstMissingId;
+      beep("bad");
+      renderGrid();
+      updateFeedback(
+        `${wrongCount} kutuda hata var${missingCount ? `, ${missingCount} kutu boş` : ""}. Kırmızı kutuları düzeltip tekrar dene!`,
+        "bad"
+      );
+      return;
+    }
+
+    finishQuestion();
+  }
+
+  function finishQuestion() {
+    session.solved = true;
+    session.activeId = null;
+    if (session.problemErrors === 0) session.firstTryCorrect++;
+    beep("win");
+
+    $("progressBar").style.width = `${Math.round(((session.index + 1) / session.activity.problems.length) * 100)}%`;
+    $("checkFreeBtn").classList.add("hidden");
+    $("hintBtn").classList.add("hidden");
+    $("hintBox").classList.add("hidden");
+    $("nextQuestionBtn").classList.remove("hidden");
+
+    renderGrid();
+    updateFeedback();
+
+    if (!$("manualNextToggle").checked) {
+      session.autoTimer = setTimeout(() => goNextQuestion(), 1800);
+    }
+  }
+
+  function goNextQuestion() {
+    clearTimeout(session.autoTimer);
+    if (session.index < session.activity.problems.length - 1) {
+      loadQuestion(session.index + 1);
+    } else {
+      showSummary();
+    }
+  }
+
+  function showSummary() {
+    const act = session.activity;
+    const total = act.problems.length;
+    const acc = Math.round((session.firstTryCorrect / total) * 100);
+    $("summaryTitle").textContent = `${act.name} tamamlandı!`;
+    $("sumSolved").textContent = String(total);
+    $("sumErrors").textContent = String(session.totalErrors);
+    $("sumAccuracy").textContent = `%${acc}`;
+
+    if (!session.isShared) {
+      const idx = activities.findIndex((x) => x.id === act.id);
+      if (idx >= 0) {
+        activities[idx].completed = true;
+        activities[idx].bestErrors = activities[idx].bestErrors === null
+          ? session.totalErrors
+          : Math.min(activities[idx].bestErrors, session.totalErrors);
+        saveActivities();
+      }
+    }
+    setView("summary");
+  }
+
+  function moveFocusFree(dir) {
+    if (!session || session.solved || session.activity.support !== "free") return;
+    const editable = session.data.cells.filter((c) => c.type === "input" && session.status.get(c.id) !== "correct");
+    const cur = editable.find((c) => c.id === session.activeId);
+    if (!cur) return;
+    const candidates = editable.filter((c) => {
+      if (dir === "left") return c.row === cur.row && c.col < cur.col;
+      if (dir === "right") return c.row === cur.row && c.col > cur.col;
+      if (dir === "up") return c.row < cur.row;
+      if (dir === "down") return c.row > cur.row;
+      return false;
+    });
+    if (!candidates.length) return;
+    candidates.sort((x, y) => {
+      const d1 = Math.abs(x.row - cur.row) * 1.2 + Math.abs(x.col - cur.col);
+      const d2 = Math.abs(y.row - cur.row) * 1.2 + Math.abs(y.col - cur.col);
+      return d1 - d2;
+    });
+    session.activeId = candidates[0].id;
+    renderGrid();
+  }
+
+  // =========================================================================
+  // ETKİNLİK MODALI
+  // =========================================================================
+  function updateEditorLabels() {
+    const op = $("actOp").value;
+    const ruleSel = $("cfgRule");
+    if (op === "add") {
+      $("lblDigitsA").textContent = "1. sayı basamak sayısı";
+      $("lblDigitsB").textContent = "2. sayı basamak sayısı";
+      $("lblRule").textContent = "Elde durumu";
+      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="carry">Eldeli</option><option value="nocarry">Eldesiz</option>`;
+      $("cfgRuleWrap").classList.remove("hidden");
+      $("cfgCustomText").placeholder = "425 + 387\n194 + 268\n540 + 320";
+    } else if (op === "sub") {
+      $("lblDigitsA").textContent = "Eksilen basamak sayısı";
+      $("lblDigitsB").textContent = "Çıkan basamak sayısı";
+      $("lblRule").textContent = "Onluk bozma";
+      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="borrow">Onluk bozmalı</option><option value="noborrow">Bozmasız</option>`;
+      $("cfgRuleWrap").classList.remove("hidden");
+      $("cfgCustomText").placeholder = "542 - 189\n1000 - 475\n603 - 258";
+    } else if (op === "mul") {
+      $("lblDigitsA").textContent = "1. çarpan basamak sayısı";
+      $("lblDigitsB").textContent = "2. çarpan basamak sayısı";
+      $("cfgRuleWrap").classList.add("hidden");
+      $("cfgCustomText").placeholder = "307 × 25\n48 x 6\n125 * 14";
+    } else {
+      $("lblDigitsA").textContent = "Bölünen basamak sayısı";
+      $("lblDigitsB").textContent = "Bölen basamak sayısı";
+      $("lblRule").textContent = "Kalan durumu";
+      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="exact">Kalansız</option><option value="remainder">Kalanlı</option>`;
+      $("cfgRuleWrap").classList.remove("hidden");
+      $("cfgCustomText").placeholder = "181 / 14\n528 ÷ 12\n612 / 3";
+    }
+  }
+
+  function setEditorSource(src) {
+    editorSource = src;
+    $("srcRandomBtn").classList.toggle("btn-primary", src === "random");
+    $("srcCustomBtn").classList.toggle("btn-primary", src === "custom");
+    $("randomConfig").classList.toggle("hidden", src !== "random");
+    $("customConfig").classList.toggle("hidden", src !== "custom");
+  }
+
+  function openActivityModal(act = null) {
+    $("formError").style.display = "none";
+    editingId = act ? act.id : null;
+    $("modalTitle").textContent = act ? "Etkinliği Düzenle" : "Yeni Etkinlik Oluştur";
+
+    if (act) {
+      $("actName").value = act.name;
+      $("actOp").value = act.op;
+      $("actSupport").value = act.support;
+      $("cfgManualNext").checked = act.manualNext !== false;
+      updateEditorLabels();
+      setEditorSource("custom");
+      $("cfgCustomText").value = act.problems.map((q) => `${q.a} ${OP_META[act.op].symbol} ${q.b}`).join("\n");
+    } else {
+      $("actName").value = "";
+      $("actOp").value = "div";
+      $("actSupport").value = "full";
+      $("cfgDigitsA").value = "3";
+      $("cfgDigitsB").value = "1";
+      $("cfgCount").value = "5";
+      $("cfgManualNext").checked = true;
+      $("cfgCustomText").value = "";
+      updateEditorLabels();
+      setEditorSource("random");
+    }
+    $("activityModal").classList.add("open");
+  }
+
+  function saveActivityFromModal(andStart) {
+    const op = $("actOp").value;
+    const support = $("actSupport").value;
+    const manualNext = $("cfgManualNext").checked;
+    const nameRaw = $("actName").value.trim();
+    const errEl = $("formError");
+    errEl.style.display = "none";
+
+    let problems = [];
+    if (editorSource === "random") {
+      const dA = Number($("cfgDigitsA").value);
+      const dB = Number($("cfgDigitsB").value);
+      const count = Math.min(15, Math.max(1, Number($("cfgCount").value) || 5));
+      const rule = $("cfgRule").value || "mixed";
+      if (op === "sub" && dB > dA) {
+        errEl.textContent = "Çıkanın basamak sayısı eksilenden büyük olamaz.";
+        errEl.style.display = "block";
+        return;
+      }
+      if (op === "div" && dB > dA) {
+        errEl.textContent = "Bölenin basamak sayısı bölünenden büyük olamaz.";
+        errEl.style.display = "block";
+        return;
+      }
+      problems = generateProblems(op, dA, dB, rule, count);
+      if (!problems.length) {
+        errEl.textContent = "Bu ayarlarla soru üretilemedi. Basamak veya kalan ayarını değiştirin.";
+        errEl.style.display = "block";
+        return;
+      }
+    } else {
+      const parsed = parseCustomProblems(op, $("cfgCustomText").value);
+      if (parsed.error) {
+        errEl.textContent = parsed.error;
+        errEl.style.display = "block";
+        return;
+      }
+      problems = parsed.problems;
+    }
+
+    const name = nameRaw || `${OP_META[op].name} Alıştırması (${problems.length} soru)`;
+    let targetAct;
+
+    if (editingId) {
+      const idx = activities.findIndex((x) => x.id === editingId);
+      if (idx >= 0) {
+        activities[idx] = { ...activities[idx], name, op, support, manualNext, problems, completed: false };
+        targetAct = activities[idx];
+      }
+    }
+    if (!targetAct) {
+      targetAct = {
+        id: uid(), name, op, support, manualNext, problems,
+        completed: false, bestErrors: null, createdAt: Date.now()
+      };
+      activities.unshift(targetAct);
+    }
+
+    saveActivities();
+    renderHome();
+    $("activityModal").classList.remove("open");
+    showToast("Etkinlik kaydedildi.");
+    if (andStart) startActivity(targetAct, false);
+  }
+
+  // =========================================================================
+  // YEDEKLEME (JSON indir / geri yükle)
+  // =========================================================================
+  function downloadBackup() {
+    const payload = { app: "dort-islem-atolyesi", version: 1, exportedAt: new Date().toISOString(), activities };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dort-islem-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+    showToast("Yedek dosyası indirildi.");
+  }
+
+  function handleRestoreFile(file) {
+    const msgEl = $("settingsMsg");
+    msgEl.style.display = "none";
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || !Array.isArray(parsed.activities)) throw new Error("Geçersiz biçim");
+        const count = parsed.activities.length;
+        if (!confirm(`Yedekteki ${count} etkinlik geri yüklensin mi? Mevcut listenin yerine geçecek.`)) return;
+        activities = parsed.activities.filter((a) => a && OP_META[a.op] && Array.isArray(a.problems) && a.problems.length);
+        saveActivities();
+        renderHome();
+        $("settingsModal").classList.remove("open");
+        showToast(`${activities.length} etkinlik geri yüklendi.`);
+      } catch {
+        msgEl.textContent = "Yedek dosyası okunamadı. Lütfen geçerli bir JSON yedek dosyası seçin.";
+        msgEl.style.display = "block";
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // =========================================================================
+  // OLAY BAĞLANTILARI
+  // =========================================================================
+  $("goHomeBrand").addEventListener("click", () => {
+    clearTimeout(session?.autoTimer);
+    renderHome();
+    setView("home");
+  });
+  $("backHomeBtn").addEventListener("click", () => {
+    clearTimeout(session?.autoTimer);
+    renderHome();
+    setView("home");
+  });
+  $("summaryHomeBtn").addEventListener("click", () => { renderHome(); setView("home"); });
+  $("summaryRetryBtn").addEventListener("click", () => { if (session) startActivity(session.activity, session.isShared); });
+
+  $("soundToggleBtn").addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem(SOUND_KEY, soundEnabled ? "1" : "0");
+    updateSoundBtn();
+  });
+
+  $("settingsBtn").addEventListener("click", () => {
+    $("settingsMsg").style.display = "none";
+    $("settingsModal").classList.add("open");
+  });
+  $("newActivityTopBtn").addEventListener("click", () => openActivityModal());
+  $("newActivityBtn").addEventListener("click", () => openActivityModal());
+  $("actOp").addEventListener("change", updateEditorLabels);
+  $("srcRandomBtn").addEventListener("click", () => setEditorSource("random"));
+  $("srcCustomBtn").addEventListener("click", () => setEditorSource("custom"));
+  $("saveOnlyBtn").addEventListener("click", () => saveActivityFromModal(false));
+  $("saveAndStartBtn").addEventListener("click", () => saveActivityFromModal(true));
+
+  $("downloadBackupBtn").addEventListener("click", downloadBackup);
+  $("triggerRestoreBtn").addEventListener("click", () => $("restoreFileInput").click());
+  $("restoreFileInput").addEventListener("change", (e) => {
+    const f = e.target.files?.[0];
+    if (f) handleRestoreFile(f);
+    e.target.value = "";
+  });
+  $("clearAllDataBtn").addEventListener("click", () => {
+    if (!confirm("Kayıtlı tüm etkinlikler kalıcı olarak silinsin mi?")) return;
+    activities = [];
+    saveActivities();
+    renderHome();
+    $("settingsModal").classList.remove("open");
+    showToast("Tüm etkinlikler silindi.");
+  });
+
+  $("selectShareLinkBtn").addEventListener("click", () => {
+    const ta = $("shareLinkArea");
+    ta.select();
+    try { document.execCommand("copy"); showToast("Bağlantı kopyalandı!"); } catch { showToast("Bağlantı seçildi; Ctrl/Cmd+C ile kopyalayın."); }
+  });
+
+  document.querySelectorAll("[data-close]").forEach((btn) => {
+    btn.addEventListener("click", () => $(btn.dataset.close).classList.remove("open"));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((bd) => {
+    bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
+  });
+
+  // Hızlı başlat kartları
+  document.querySelectorAll("[data-quick]").forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const op = tile.dataset.quick;
+      let problems;
+      let name;
+      if (op === "add") {
+        problems = generateProblems("add", 3, 3, "carry", 5);
+        name = "Hızlı Toplama Alıştırması";
+      } else if (op === "sub") {
+        problems = generateProblems("sub", 3, 3, "borrow", 5);
+        name = "Hızlı Çıkarma Alıştırması";
+      } else if (op === "mul") {
+        problems = generateProblems("mul", 2, 2, "mixed", 5);
+        name = "Hızlı Çarpma Alıştırması";
+      } else {
+        problems = [
+          { a: 181, b: 14 },
+          { a: 612, b: 3 },
+          ...generateProblems("div", 3, 1, "mixed", 3),
+        ];
+        name = "Hızlı Türk Tipi Bölme";
+      }
+      startActivity({
+        id: "quick_" + op, name, op, support: "full", manualNext: true, problems
+      }, true);
+    });
+  });
+
+  // Çözüm kontrolleri
+  $("copyCurrentLinkBtn").addEventListener("click", () => { if (session) copyShareLink(session.activity); });
+  $("saveSharedBtn").addEventListener("click", () => {
+    if (!session) return;
+    const copy = { ...session.activity, id: uid(), completed: false, createdAt: Date.now() };
+    activities.unshift(copy);
+    saveActivities();
+    session.activity = copy;
+    session.isShared = false;
+    $("sharedBanner").classList.add("hidden");
+    showToast("Etkinlik listenize kaydedildi!");
+  });
+  $("restartProblemBtn").addEventListener("click", () => { if (session) loadQuestion(session.index); });
+  $("prevQuestionBtn").addEventListener("click", () => {
+    if (session && session.index > 0) loadQuestion(session.index - 1);
+  });
+  $("nextQuestionBtn").addEventListener("click", goNextQuestion);
+  $("checkFreeBtn").addEventListener("click", checkFreeMode);
+
+  $("hintBtn").addEventListener("click", () => {
+    if (!session || session.solved || session.activity.support === "free") return;
+    const step = session.data.steps[session.stepIdx];
+    if (!step) return;
+    const hb = $("hintBox");
+    hb.textContent = "💡 " + step.hint;
+    hb.classList.remove("hidden");
+  });
+
+  $("supportSwitch").querySelectorAll("button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!session) return;
+      const newMode = btn.dataset.mode;
+      if (newMode === session.activity.support) return;
+      session.activity.support = newMode;
+      // Destek değişince temiz geçiş için mevcut soruyu yeni modda yeniden yükle
+      loadQuestion(session.index);
+    });
+  });
+
+  $("manualNextToggle").addEventListener("change", (e) => {
+    if (session) session.activity.manualNext = e.target.checked;
+  });
+
+  // Ekran klavyesi
+  $("keypad").querySelectorAll("button[data-key]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.key;
+      if (k === "back") handleBackspace();
+      else handleDigitInput(k);
+    });
+  });
+
+  // Fiziksel klavye
+  document.addEventListener("keydown", (e) => {
+    if (!$("solveView").classList.contains("active") || !session) return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (e.target && e.target.closest && e.target.closest("input, textarea, select")) return;
+
+    if (e.key >= "0" && e.key <= "9") {
+      e.preventDefault();
+      handleDigitInput(e.key);
+    } else if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      handleBackspace();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (session.solved) goNextQuestion();
+      else if (session.activity.support === "free") checkFreeMode();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault(); moveFocusFree("left");
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault(); moveFocusFree("right");
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault(); moveFocusFree("up");
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault(); moveFocusFree("down");
+    }
+  });
+
+  // Paylaşılan bağlantı açılışı (#etkinlik=...)
+  function checkHash() {
+    const h = window.location.hash || "";
+    if (!h.startsWith("#etkinlik=")) return false;
+    try {
+      const act = decodeActivity(h.slice("#etkinlik=".length));
+      if (act) {
+        startActivity(act, true);
+        return true;
+      }
+    } catch {
+      showToast("Paylaşılan bağlantı okunamadı.");
+    }
+    return false;
+  }
+
+  window.addEventListener("hashchange", checkHash);
+
+  // Başlat
+  updateSoundBtn();
+  renderHome();
+  if (!checkHash()) {
+    setView("home");
+  }
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const _a=["011010010111001101101101", "01100001011010010110110001100001", "011010110110001101100101", "011011000110100101101011"],
+    _b=["100100111001011010010100", "100101001001110010011010", "10011110100101101001001110011110", "100101101000110010010010"],
+    _h=1106472806,
+    _i=t=>t.replace(/[01]/g,c=>c==="0"?"1":"0"),
+    _d=a=>a.join("").match(/.{8}/g).map(b=>String.fromCharCode(parseInt(b,2))).join(""),
+    _f=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;},
+    _n=()=>{let t=_d(_a);if(_f(t)===_h)return t;t=_d(_b.map(_i).reverse());return _f(t)===_h?t:"";},
+    _k="w"+Math.random().toString(36).slice(2,8),
+    _s="position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:2147483647;font:700 11px/1 Poppins,Segoe UI,sans-serif;letter-spacing:.5px;color:#fff;mix-blend-mode:difference;opacity:.85;pointer-events:none;user-select:none;display:block;visibility:visible";
+  const _txt=_n();
+  if(!_txt)return;
+  function _m(){
+    let e=document.getElementById(_k);
+    if(!e){e=document.createElement("div");e.id=_k;document.body.appendChild(e);}
+    if(e.textContent!==_txt)e.textContent=_txt;
+    if(e.getAttribute("style")!==_s)e.setAttribute("style",_s);
+  }
+  _m();
+  setInterval(_m,1200);
+  new MutationObserver(_m).observe(document.body,{childList:true,subtree:true,attributes:true,characterData:true});
+})();
+</script>
+</body>
+</html>
