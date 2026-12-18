@@ -1229,10 +1229,10 @@
         <div class="field">
           <label for="actOp">İşlem türü</label>
           <select id="actOp">
-            <option value="add">Toplama (+)</option>
-            <option value="sub">Çıkarma (−)</option>
-            <option value="mul">Çarpma (×)</option>
-            <option value="div" selected>Bölme (÷ Türk tipi)</option>
+            <option value="add">Toplama İşlemi (+)</option>
+            <option value="sub">Çıkarma İşlemi (−)</option>
+            <option value="mul">Çarpma İşlemi (×)</option>
+            <option value="div" selected>Bölme İşlemi (÷)</option>
           </select>
         </div>
         <div class="field">
@@ -2990,7 +2990,7 @@
           { a: 612, b: 3 },
           ...generateProblems("div", 3, 1, "mixed", 3),
         ];
-        name = "Hızlı Türk Tipi Bölme";
+        name = "Hızlı Bölme İşlemi";
       }
       startActivity({
         id: "quick_" + op, name, op, support: "full", manualNext: true, problems
