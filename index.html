@@ -253,13 +253,97 @@
   .op-mul .op-badge { background: var(--op-mul); }
   .op-div .op-badge { background: var(--op-div); }
 
-  .op-add:hover { border-color: var(--op-add); }
-  .op-sub:hover { border-color: var(--op-sub); }
-  .op-mul:hover { border-color: var(--op-mul); }
-  .op-div:hover { border-color: var(--op-div); }
+  .op-add:hover, .op-add.selected { border-color: var(--op-add); }
+  .op-sub:hover, .op-sub.selected { border-color: var(--op-sub); }
+  .op-mul:hover, .op-mul.selected { border-color: var(--op-mul); }
+  .op-div:hover, .op-div.selected { border-color: var(--op-div); }
+
+  .op-add.selected { background: #f0fdfa; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+  .op-sub.selected { background: #fffbeb; box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.14); }
+  .op-mul.selected { background: #f5f3ff; box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14); }
+  .op-div.selected { background: #eff6ff; box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14); }
 
   .op-tile strong { display: block; font-size: 16px; }
   .op-tile span { display: block; font-size: 12.5px; color: var(--muted); }
+
+  .quick-config {
+    margin-top: 14px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid #dbe4f0;
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  .quick-config-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quick-config-title {
+    font-size: 15px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quick-mini-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--op-div);
+    flex-shrink: 0;
+  }
+
+  .quick-controls-row {
+    display: grid;
+    grid-template-columns: 1.15fr 0.72fr 1.15fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .quick-controls-row.no-rule {
+    grid-template-columns: 0.72fr 1.35fr auto;
+  }
+
+  .quick-start-btn {
+    height: 41px;
+    padding: 0 20px;
+    white-space: nowrap;
+    border-color: transparent;
+  }
+
+  .quick-start-btn:hover {
+    filter: brightness(0.92);
+  }
+
+  @media (max-width: 780px) {
+    .quick-controls-row,
+    .quick-controls-row.no-rule {
+      grid-template-columns: 1fr 1fr;
+    }
+    .quick-start-btn {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .quick-controls-row,
+    .quick-controls-row.no-rule {
+      grid-template-columns: 1fr;
+    }
+  }
 
   .section-head {
     display: flex;
@@ -782,6 +866,27 @@
     font-weight: 700;
   }
 
+  .check-steps {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    margin-top: 2px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.58);
+    border: 1px solid rgba(21, 128, 61, 0.22);
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    line-height: 1.35;
+  }
+
+  .check-title {
+    font-size: 12px;
+    color: #15803d;
+    opacity: 0.9;
+  }
+
   .solve-controls {
     width: 100%;
     display: flex;
@@ -1152,26 +1257,80 @@
     <section class="hero-paper">
       <h2>Hızlı alıştırma başlat</h2>
       <p>
-        İster tek tıkla anında kareli defterde alıştırma açın, ister aşağıdan kendi soru setinizi oluşturup
-        öğrencilerinizle tek bir bağlantı olarak paylaşın. Tüm kayıtlar yalnızca bu tarayıcıda saklanır.
+        İşlem türünü ve kaçar basamaklı sayılarla çalışacağınızı seçip hemen alıştırma başlatın ya da
+        aşağıdan kendi soru setinizi oluşturup öğrencilerinizle bağlantı olarak paylaşın. Tüm kayıtlar yalnızca bu tarayıcıda saklanır.
       </p>
-      <div class="quick-grid">
-        <button class="op-tile op-add" data-quick="add">
+      <div class="quick-grid" id="quickOpGrid">
+        <button type="button" class="op-tile op-add" data-quick="add" aria-pressed="false">
           <div class="op-badge">+</div>
           <div><strong>Toplama İşlemi</strong></div>
         </button>
-        <button class="op-tile op-sub" data-quick="sub">
+        <button type="button" class="op-tile op-sub" data-quick="sub" aria-pressed="false">
           <div class="op-badge">−</div>
           <div><strong>Çıkarma İşlemi</strong></div>
         </button>
-        <button class="op-tile op-mul" data-quick="mul">
+        <button type="button" class="op-tile op-mul" data-quick="mul" aria-pressed="false">
           <div class="op-badge">×</div>
           <div><strong>Çarpma İşlemi</strong></div>
         </button>
-        <button class="op-tile op-div" data-quick="div">
+        <button type="button" class="op-tile op-div selected" data-quick="div" aria-pressed="true">
           <div class="op-badge">÷</div>
           <div><strong>Bölme İşlemi</strong></div>
         </button>
+      </div>
+
+      <div class="quick-config" id="quickConfig">
+        <div class="quick-config-head">
+          <div class="quick-config-title">
+            <span class="quick-mini-badge" id="quickBadge">÷</span>
+            <span id="quickConfigTitle">Bölme İşlemi ayarları</span>
+          </div>
+          <span class="muted">Birden fazla basamak seçerek karışık üretebilirsiniz</span>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <span class="field-label" id="quickLblDigitsA">Bölünen basamak sayısı</span>
+            <div class="digit-pills" id="quickDigitsA" role="group" aria-labelledby="quickLblDigitsA">
+              <label class="digit-pill" title="1 basamaklı"><input type="checkbox" value="1" aria-label="1 basamaklı"><span>1</span></label>
+              <label class="digit-pill" title="2 basamaklı"><input type="checkbox" value="2" aria-label="2 basamaklı"><span>2</span></label>
+              <label class="digit-pill" title="3 basamaklı"><input type="checkbox" value="3" aria-label="3 basamaklı" checked><span>3</span></label>
+              <label class="digit-pill" title="4 basamaklı"><input type="checkbox" value="4" aria-label="4 basamaklı"><span>4</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="quickLblDigitsB">Bölen basamak sayısı</span>
+            <div class="digit-pills" id="quickDigitsB" role="group" aria-labelledby="quickLblDigitsB">
+              <label class="digit-pill" title="1 basamaklı"><input type="checkbox" value="1" aria-label="1 basamaklı" checked><span>1</span></label>
+              <label class="digit-pill" title="2 basamaklı"><input type="checkbox" value="2" aria-label="2 basamaklı"><span>2</span></label>
+              <label class="digit-pill" title="3 basamaklı"><input type="checkbox" value="3" aria-label="3 basamaklı"><span>3</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div id="quickDigitSummary" class="digit-summary"></div>
+
+        <div class="quick-controls-row" id="quickControlsRow">
+          <div class="field" id="quickRuleWrap">
+            <label for="quickRule" id="quickLblRule">Kalan durumu</label>
+            <select id="quickRule"></select>
+          </div>
+          <div class="field">
+            <label for="quickCount">Soru sayısı (1–15)</label>
+            <input type="number" id="quickCount" min="1" max="15" value="5">
+          </div>
+          <div class="field">
+            <label for="quickSupport">Destek düzeyi</label>
+            <select id="quickSupport">
+              <option value="full">Tam Destek</option>
+              <option value="medium">Orta Destek</option>
+              <option value="free">Desteksiz</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary quick-start-btn" id="quickStartBtn">▶ Başlat</button>
+        </div>
+
+        <div id="quickError" class="form-err"></div>
       </div>
     </section>
 
@@ -1434,6 +1593,7 @@
 
   const STORAGE_KEY = "dort-islem-atolyesi:activities:v1";
   const SOUND_KEY = "dort-islem-atolyesi:sound:v1";
+  const QUICK_KEY = "dort-islem-atolyesi:quick-prefs:v1";
 
   const OP_META = {
     add: { name: "Toplama", symbol: "+", cls: "op-add", verb: "toplama" },
@@ -1441,6 +1601,65 @@
     mul: { name: "Çarpma", symbol: "×", cls: "op-mul", verb: "çarpma" },
     div: { name: "Bölme", symbol: "÷", cls: "op-div", verb: "bölme" },
   };
+
+  const OP_FIELD_CONFIG = {
+    add: {
+      labelA: "1. sayı basamak sayısı",
+      labelB: "2. sayı basamak sayısı",
+      ruleLabel: "Elde durumu",
+      rules: [
+        { value: "mixed", label: "Karışık" },
+        { value: "carry", label: "Eldeli" },
+        { value: "nocarry", label: "Eldesiz" },
+      ],
+      placeholder: "425 + 387\n194 + 268\n540 + 320",
+      color: "#0f766e",
+    },
+    sub: {
+      labelA: "Eksilen basamak sayısı",
+      labelB: "Çıkan basamak sayısı",
+      ruleLabel: "Onluk bozma",
+      rules: [
+        { value: "mixed", label: "Karışık" },
+        { value: "borrow", label: "Onluk bozmalı" },
+        { value: "noborrow", label: "Bozmasız" },
+      ],
+      placeholder: "542 - 189\n1000 - 475\n603 - 258",
+      color: "#b45309",
+    },
+    mul: {
+      labelA: "1. çarpan basamak sayısı",
+      labelB: "2. çarpan basamak sayısı",
+      ruleLabel: null,
+      rules: [],
+      placeholder: "307 × 25\n48 x 6\n125 * 14",
+      color: "#6d28d9",
+    },
+    div: {
+      labelA: "Bölünen basamak sayısı",
+      labelB: "Bölen basamak sayısı",
+      ruleLabel: "Kalan durumu",
+      rules: [
+        { value: "mixed", label: "Karışık" },
+        { value: "exact", label: "Kalansız" },
+        { value: "remainder", label: "Kalanlı" },
+      ],
+      placeholder: "181 / 14\n528 ÷ 12\n612 / 3",
+      color: "#1d4ed8",
+    },
+  };
+
+  function defaultQuickPrefs() {
+    return {
+      lastOp: "div",
+      ops: {
+        add: { digitsA: [3], digitsB: [3], rule: "carry", count: 5, support: "full" },
+        sub: { digitsA: [3], digitsB: [3], rule: "borrow", count: 5, support: "full" },
+        mul: { digitsA: [2], digitsB: [2], rule: "mixed", count: 5, support: "full" },
+        div: { digitsA: [3], digitsB: [1], rule: "mixed", count: 5, support: "full" },
+      },
+    };
+  }
 
   const SUPPORT_NAMES = {
     full: "Tam Destek",
@@ -1455,6 +1674,8 @@
   let soundEnabled = localStorage.getItem(SOUND_KEY) !== "0";
   let editingId = null;
   let editorSource = "random";
+  let quickPrefs = loadQuickPrefs();
+  let quickOp = quickPrefs.lastOp;
 
   let session = null;
   // session = { activity, isShared, index, problemData, values, status, wrongCounts, stepIdx, activeId, stage, solved, totalErrors, firstTryCount, autoTimer, audioCtx, checkedFree }
@@ -1539,6 +1760,46 @@
   function saveActivities() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
+    } catch { /* gizli modda sessiz devam */ }
+  }
+
+  function loadQuickPrefs() {
+    const base = defaultQuickPrefs();
+    try {
+      const raw = localStorage.getItem(QUICK_KEY);
+      if (!raw) return base;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return base;
+      if (parsed.lastOp && OP_META[parsed.lastOp]) base.lastOp = parsed.lastOp;
+      if (parsed.ops && typeof parsed.ops === "object") {
+        for (const op of Object.keys(base.ops)) {
+          const src = parsed.ops[op];
+          if (!src || typeof src !== "object") continue;
+          const validA = Array.isArray(src.digitsA)
+            ? [...new Set(src.digitsA.map(Number).filter((n) => [1, 2, 3, 4].includes(n)))].sort((x, y) => x - y)
+            : [];
+          const validB = Array.isArray(src.digitsB)
+            ? [...new Set(src.digitsB.map(Number).filter((n) => [1, 2, 3].includes(n)))].sort((x, y) => x - y)
+            : [];
+          const allowedRules = OP_FIELD_CONFIG[op].rules.map((r) => r.value);
+          base.ops[op] = {
+            digitsA: validA.length ? validA : base.ops[op].digitsA,
+            digitsB: validB.length ? validB : base.ops[op].digitsB,
+            rule: allowedRules.includes(src.rule) ? src.rule : base.ops[op].rule,
+            count: Math.min(15, Math.max(1, Math.round(Number(src.count) || 5))),
+            support: SUPPORT_NAMES[src.support] ? src.support : "full",
+          };
+        }
+      }
+      return base;
+    } catch {
+      return base;
+    }
+  }
+
+  function saveQuickPrefs() {
+    try {
+      localStorage.setItem(QUICK_KEY, JSON.stringify(quickPrefs));
     } catch { /* gizli modda sessiz devam */ }
   }
 
@@ -2213,6 +2474,24 @@
     };
   }
 
+  function formatDivisionCheck(a, b, q, r) {
+    const product = q * b;
+    if (r > 0) {
+      return {
+        checkText: `Sağlama:\n${q} × ${b} = ${product}\n${product} + ${r} = ${a} ✓`,
+        checkLines: [
+          "Sağlama:",
+          `${q} × ${b} = ${product}`,
+          `${product} + ${r} = ${a} ✓`,
+        ],
+      };
+    }
+    return {
+      checkText: `Sağlama: ${q} × ${b} = ${a} ✓`,
+      checkLines: null,
+    };
+  }
+
   // 4) TÜRK TİPİ UZUN BÖLME (Bölünen | Bölen / Bölüm)
   function buildDivision(a, b) {
     const aStr = String(a);
@@ -2271,7 +2550,7 @@
         steps,
         expr: `${a} ÷ ${b}`,
         summary: `Bölüm: 0  ·  Kalan: ${cur}`,
-        checkText: `Sağlama: ${b} × 0 + ${cur} = ${a} ✓`,
+        ...formatDivisionCheck(a, b, 0, cur),
         remainderCellId: null,
         stages: null,
       };
@@ -2301,7 +2580,7 @@
           hint: `Deneyerek bul: ${b} × ? ≤ ${cur}. (Örneğin ${b} × ${multLow} ve ${b} × ${multHigh} değerlerini düşün.)`,
         });
 
-        // Çarpım satırı (soldan sağa yazmak doğaldır: örn. 2×14 = 28)
+        // Çarpım satırı (sağdan sola: en küçük basamaktan başlayarak)
         const prodVal = qDigit * b;
         const prodStr = String(prodVal);
         const prodRow = curRow + 1;
@@ -2310,14 +2589,33 @@
         maxRow = Math.max(maxRow, prodRow);
 
         cells.push({ id: `dminus_${prodRow}`, type: "op", row: prodRow, col: minusCol, text: "−" });
-        for (let i = 0; i < prodStr.length; i++) {
+        for (let i = prodStr.length - 1; i >= 0; i--) {
+          const placeIdx = prodStr.length - 1 - i;
+          const placeLower = (PLACE_NAMES[placeIdx] || `${placeIdx + 1}.`).toLowerCase();
           const pId = `dprod_${prodRow}_${i}`;
           cells.push({ id: pId, type: "input", row: prodRow, col: prodStartCol + i, expected: prodStr[i], kind: "product" });
-          steps.push({
-            id: pId,
-            prompt: `${qDigit} × ${b} çarpımını ${cur} sayısının altına yaz (${i + 1}. rakam).`,
-            hint: `${qDigit} ile ${b} sayısını çarp ve sonucu sola doğru hizalı yerleştir.`,
-          });
+          const prompt = prodStr.length === 1
+            ? `${qDigit} × ${b} çarpımını ${cur} sayısının altına yaz.`
+            : `${qDigit} × ${b} çarpımının ${placeLower} basamağını yaz.`;
+          let hint;
+          if (prodStr.length === 1) {
+            hint = `${qDigit} ile ${b} sayısını çarpıp kutuya yaz.`;
+          } else if (bStr.length === 1) {
+            hint = placeIdx === 0
+              ? `${qDigit} × ${b} işlemini yap; birler basamağını bu kutuya yaz, onlar basamağını sola aktar.`
+              : `${qDigit} × ${b} çarpımının ${placeLower} basamağını bu kutuya yaz.`;
+          } else {
+            const bIdx = bStr.length - 1 - placeIdx;
+            if (bIdx >= 0) {
+              const bDigit = bStr[bIdx];
+              hint = placeIdx === 0
+                ? `Önce ${qDigit} × ${bDigit} işlemini yap; birler basamağını yaz, varsa eldeyi aklında tut.`
+                : `Şimdi ${qDigit} × ${bDigit} işlemini yapıp varsa önceki eldeyi ekle; ${placeIdx < prodStr.length - 1 ? "birler basamağını yaz, varsa eldeyi aklında tut." : "sonucu bu kutuya yaz."}`;
+            } else {
+              hint = `Çarpılacak basamak kalmadı; son adımdan kalan eldeyi bu kutuya yaz.`;
+            }
+          }
+          steps.push({ id: pId, prompt, hint });
         }
 
         const curStartCol = endCol - String(cur).length + 1;
@@ -2332,12 +2630,14 @@
         maxRow = Math.max(maxRow, remRow);
 
         for (let i = remStr.length - 1; i >= 0; i--) {
+          const remPlaceIdx = remStr.length - 1 - i;
+          const remPlaceLower = (PLACE_NAMES[remPlaceIdx] || `${remPlaceIdx + 1}.`).toLowerCase();
           const rId = `drem_${remRow}_${i}`;
           cells.push({ id: rId, type: "input", row: remRow, col: remStartCol + i, expected: remStr[i], kind: "rem" });
           lastRemCellId = rId;
           steps.push({
             id: rId,
-            prompt: `Çıkarma yap: ${cur} − ${prodVal} farkının ${remStr.length - 1 - i === 0 ? "birler" : "onlar/yüzler"} basamağını çizginin altına yaz.`,
+            prompt: `Çıkarma yap: ${cur} − ${prodVal} farkının ${remPlaceLower} basamağını çizginin altına yaz.`,
             hint: `${prodVal} sayısından ${cur} sayısına kaç kaldığını hesapla.`,
           });
         }
@@ -2380,7 +2680,7 @@
       steps,
       expr: `${a} ÷ ${b}`,
       summary: `Bölüm: ${qTotal}  ·  Kalan: ${rTotal}`,
-      checkText: `Sağlama: ${b} × ${qTotal} + ${rTotal} = ${a} ✓`,
+      ...formatDivisionCheck(a, b, qTotal, rTotal),
       remainderCellId: rTotal > 0 ? null : lastRemCellId,
       remainderVal: rTotal,
       stages: null,
@@ -2646,7 +2946,12 @@
 
     if (solved) {
       box.className = "feedback ok";
-      box.innerHTML = `<div>🎉 Doğru! ${escapeHtml(data.summary)}</div><div class="check-line">${escapeHtml(data.checkText)}</div>`;
+      const checkHtml = Array.isArray(data.checkLines) && data.checkLines.length
+        ? `<div class="check-line check-steps">${data.checkLines.map((line, i) =>
+            `<div${i === 0 ? ' class="check-title"' : ""}>${escapeHtml(line)}</div>`
+          ).join("")}</div>`
+        : `<div class="check-line">${escapeHtml(data.checkText)}</div>`;
+      box.innerHTML = `<div>🎉 Doğru! ${escapeHtml(data.summary)}</div>${checkHtml}`;
       return;
     }
 
@@ -2886,51 +3191,28 @@
   // =========================================================================
   // ETKİNLİK MODALI
   // =========================================================================
-  function updateEditorLabels() {
-    const op = $("actOp").value;
-    const ruleSel = $("cfgRule");
-    if (op === "add") {
-      $("lblDigitsA").textContent = "1. sayı basamak sayısı";
-      $("lblDigitsB").textContent = "2. sayı basamak sayısı";
-      $("lblRule").textContent = "Elde durumu";
-      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="carry">Eldeli</option><option value="nocarry">Eldesiz</option>`;
-      $("cfgRuleWrap").classList.remove("hidden");
-      $("cfgCustomText").placeholder = "425 + 387\n194 + 268\n540 + 320";
-    } else if (op === "sub") {
-      $("lblDigitsA").textContent = "Eksilen basamak sayısı";
-      $("lblDigitsB").textContent = "Çıkan basamak sayısı";
-      $("lblRule").textContent = "Onluk bozma";
-      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="borrow">Onluk bozmalı</option><option value="noborrow">Bozmasız</option>`;
-      $("cfgRuleWrap").classList.remove("hidden");
-      $("cfgCustomText").placeholder = "542 - 189\n1000 - 475\n603 - 258";
-    } else if (op === "mul") {
-      $("lblDigitsA").textContent = "1. çarpan basamak sayısı";
-      $("lblDigitsB").textContent = "2. çarpan basamak sayısı";
-      $("cfgRuleWrap").classList.add("hidden");
-      $("cfgCustomText").placeholder = "307 × 25\n48 x 6\n125 * 14";
+  function applyOpFieldMeta(op, ids) {
+    const cfg = OP_FIELD_CONFIG[op];
+    $(ids.labelA).textContent = cfg.labelA;
+    $(ids.labelB).textContent = cfg.labelB;
+    const ruleSel = $(ids.rule);
+    if (cfg.rules.length) {
+      $(ids.ruleLabel).textContent = cfg.ruleLabel;
+      ruleSel.innerHTML = cfg.rules
+        .map((r) => `<option value="${r.value}">${escapeHtml(r.label)}</option>`)
+        .join("");
+      $(ids.ruleWrap).classList.remove("hidden");
     } else {
-      $("lblDigitsA").textContent = "Bölünen basamak sayısı";
-      $("lblDigitsB").textContent = "Bölen basamak sayısı";
-      $("lblRule").textContent = "Kalan durumu";
-      ruleSel.innerHTML = `<option value="mixed">Karışık</option><option value="exact">Kalansız</option><option value="remainder">Kalanlı</option>`;
-      $("cfgRuleWrap").classList.remove("hidden");
-      $("cfgCustomText").placeholder = "181 / 14\n528 ÷ 12\n612 / 3";
+      ruleSel.innerHTML = "";
+      $(ids.ruleWrap).classList.add("hidden");
+    }
+    if (ids.placeholderTarget) {
+      $(ids.placeholderTarget).placeholder = cfg.placeholder;
     }
   }
 
-  function setEditorSource(src) {
-    editorSource = src;
-    $("srcRandomBtn").classList.toggle("btn-primary", src === "random");
-    $("srcCustomBtn").classList.toggle("btn-primary", src === "custom");
-    $("randomConfig").classList.toggle("hidden", src !== "random");
-    $("customConfig").classList.toggle("hidden", src !== "custom");
-  }
-
-  function updateDigitSummary() {
-    const el = $("digitSummary");
-    const op = $("actOp").value;
-    const dA = getSelectedDigits("cfgDigitsA");
-    const dB = getSelectedDigits("cfgDigitsB");
+  function renderDigitSummary(summaryId, op, dA, dB) {
+    const el = $(summaryId);
     const sym = OP_META[op].symbol;
 
     if (!dA.length || !dB.length) {
@@ -2958,6 +3240,145 @@
     } else {
       el.textContent = `${baseText} — ${pairs.length} eşleşmeden karışık üretilir.`;
     }
+  }
+
+  function updateEditorLabels() {
+    applyOpFieldMeta($("actOp").value, {
+      labelA: "lblDigitsA",
+      labelB: "lblDigitsB",
+      ruleLabel: "lblRule",
+      rule: "cfgRule",
+      ruleWrap: "cfgRuleWrap",
+      placeholderTarget: "cfgCustomText",
+    });
+  }
+
+  function setEditorSource(src) {
+    editorSource = src;
+    $("srcRandomBtn").classList.toggle("btn-primary", src === "random");
+    $("srcCustomBtn").classList.toggle("btn-primary", src === "custom");
+    $("randomConfig").classList.toggle("hidden", src !== "random");
+    $("customConfig").classList.toggle("hidden", src !== "custom");
+  }
+
+  function updateDigitSummary() {
+    renderDigitSummary(
+      "digitSummary",
+      $("actOp").value,
+      getSelectedDigits("cfgDigitsA"),
+      getSelectedDigits("cfgDigitsB")
+    );
+  }
+
+  // Hızlı alıştırma paneli yönetimi
+  function renderQuickConfig() {
+    const op = quickOp;
+    const meta = OP_META[op];
+    const cfg = OP_FIELD_CONFIG[op];
+    const pref = quickPrefs.ops[op];
+
+    document.querySelectorAll("[data-quick]").forEach((tile) => {
+      const active = tile.dataset.quick === op;
+      tile.classList.toggle("selected", active);
+      tile.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+
+    $("quickBadge").textContent = meta.symbol;
+    $("quickBadge").style.background = cfg.color;
+    $("quickConfigTitle").textContent = `${meta.name} İşlemi ayarları`;
+    $("quickStartBtn").style.background = cfg.color;
+    $("quickStartBtn").style.borderColor = cfg.color;
+
+    applyOpFieldMeta(op, {
+      labelA: "quickLblDigitsA",
+      labelB: "quickLblDigitsB",
+      ruleLabel: "quickLblRule",
+      rule: "quickRule",
+      ruleWrap: "quickRuleWrap",
+    });
+    $("quickControlsRow").classList.toggle("no-rule", cfg.rules.length === 0);
+
+    setSelectedDigits("quickDigitsA", pref.digitsA);
+    setSelectedDigits("quickDigitsB", pref.digitsB);
+    if (cfg.rules.length) {
+      $("quickRule").value = pref.rule;
+    }
+    $("quickCount").value = String(pref.count);
+    $("quickSupport").value = pref.support;
+    $("quickError").style.display = "none";
+
+    renderDigitSummary("quickDigitSummary", op, pref.digitsA, pref.digitsB);
+  }
+
+  function syncQuickPrefsFromUI() {
+    const op = quickOp;
+    const digitsA = getSelectedDigits("quickDigitsA");
+    const digitsB = getSelectedDigits("quickDigitsB");
+    const rule = OP_FIELD_CONFIG[op].rules.length ? ($("quickRule").value || "mixed") : "mixed";
+    const rawCount = Number($("quickCount").value);
+    const count = Number.isFinite(rawCount) && rawCount > 0
+      ? Math.min(15, Math.max(1, Math.round(rawCount)))
+      : quickPrefs.ops[op].count;
+    const support = SUPPORT_NAMES[$("quickSupport").value] ? $("quickSupport").value : "full";
+
+    quickPrefs.lastOp = op;
+    quickPrefs.ops[op] = { digitsA, digitsB, rule, count, support };
+    saveQuickPrefs();
+    $("quickError").style.display = "none";
+    renderDigitSummary("quickDigitSummary", op, digitsA, digitsB);
+  }
+
+  function startQuickPractice() {
+    const op = quickOp;
+    const digitsA = getSelectedDigits("quickDigitsA");
+    const digitsB = getSelectedDigits("quickDigitsB");
+    const rule = OP_FIELD_CONFIG[op].rules.length ? ($("quickRule").value || "mixed") : "mixed";
+    const count = Math.min(15, Math.max(1, Math.round(Number($("quickCount").value) || 5)));
+    const support = SUPPORT_NAMES[$("quickSupport").value] ? $("quickSupport").value : "full";
+    const errEl = $("quickError");
+    errEl.style.display = "none";
+    $("quickCount").value = String(count);
+
+    if (!digitsA.length) {
+      errEl.textContent = "İlk sayı için en az bir basamak sayısı seçin.";
+      errEl.style.display = "block";
+      return;
+    }
+    if (!digitsB.length) {
+      errEl.textContent = "İkinci sayı için en az bir basamak sayısı seçin.";
+      errEl.style.display = "block";
+      return;
+    }
+    const validPairs = getValidDigitPairs(op, digitsA, digitsB);
+    if (!validPairs.length) {
+      errEl.textContent = op === "sub"
+        ? "Çıkanın basamak sayısı eksilenden büyük olamaz. En az bir uygun eşleşme seçin."
+        : "Bölenin basamak sayısı bölünenden büyük olamaz. En az bir uygun eşleşme seçin.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    const problems = generateProblems(op, digitsA, digitsB, rule, count);
+    if (!problems.length) {
+      errEl.textContent = "Bu ayarlarla soru üretilemedi. Basamak veya kural ayarını değiştirin.";
+      errEl.style.display = "block";
+      return;
+    }
+
+    quickPrefs.lastOp = op;
+    quickPrefs.ops[op] = { digitsA, digitsB, rule, count, support };
+    saveQuickPrefs();
+
+    const meta = OP_META[op];
+    const name = `Hızlı ${meta.name} (${digitsA.join(",")} ${meta.symbol} ${digitsB.join(",")} bas.)`;
+    startActivity({
+      id: "quick_" + op,
+      name,
+      op,
+      support,
+      manualNext: true,
+      problems,
+    }, true);
   }
 
   function openActivityModal(act = null) {
@@ -3173,34 +3594,27 @@
     bd.addEventListener("click", (e) => { if (e.target === bd) bd.classList.remove("open"); });
   });
 
-  // Hızlı başlat kartları
+  // Hızlı başlat kartları ve çoklu basamak seçimi
   document.querySelectorAll("[data-quick]").forEach((tile) => {
     tile.addEventListener("click", () => {
-      const op = tile.dataset.quick;
-      let problems;
-      let name;
-      if (op === "add") {
-        problems = generateProblems("add", 3, 3, "carry", 5);
-        name = "Hızlı Toplama Alıştırması";
-      } else if (op === "sub") {
-        problems = generateProblems("sub", 3, 3, "borrow", 5);
-        name = "Hızlı Çıkarma Alıştırması";
-      } else if (op === "mul") {
-        problems = generateProblems("mul", 2, 2, "mixed", 5);
-        name = "Hızlı Çarpma Alıştırması";
-      } else {
-        problems = [
-          { a: 181, b: 14 },
-          { a: 612, b: 3 },
-          ...generateProblems("div", 3, 1, "mixed", 3),
-        ];
-        name = "Hızlı Bölme İşlemi";
-      }
-      startActivity({
-        id: "quick_" + op, name, op, support: "full", manualNext: true, problems
-      }, true);
+      quickOp = tile.dataset.quick;
+      quickPrefs.lastOp = quickOp;
+      saveQuickPrefs();
+      renderQuickConfig();
     });
   });
+  $("quickDigitsA").addEventListener("change", syncQuickPrefsFromUI);
+  $("quickDigitsB").addEventListener("change", syncQuickPrefsFromUI);
+  $("quickRule").addEventListener("change", syncQuickPrefsFromUI);
+  $("quickSupport").addEventListener("change", syncQuickPrefsFromUI);
+  $("quickCount").addEventListener("input", syncQuickPrefsFromUI);
+  $("quickCount").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      startQuickPractice();
+    }
+  });
+  $("quickStartBtn").addEventListener("click", startQuickPractice);
 
   // Çözüm kontrolleri
   $("copyCurrentLinkBtn").addEventListener("click", () => { if (session) copyShareLink(session.activity); });
@@ -3301,6 +3715,7 @@
 
   // Başlat
   updateSoundBtn();
+  renderQuickConfig();
   renderHome();
   if (!checkHash()) {
     setView("home");
